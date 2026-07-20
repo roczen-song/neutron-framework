@@ -51,4 +51,5 @@ public class DemoTestAction {
     public String test4(Point point) {
         return "hello world4" + point;
     }
+
 }
