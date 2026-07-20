@@ -1,0 +1,9 @@
+neutron:
+  dev:
+    node:
+      status: enabled
+      path: /renderer
+      dist: /dist
+      package-manager: yarn
+      script: dev
+      server: vite

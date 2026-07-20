@@ -1,0 +1,13 @@
+neutron:
+  window:
+    primary: enabled
+    title: Neutron
+    location:
+      x: 0.5
+      y: 0.5
+    size:
+      width: 1280
+      height: 720
+    type: normal
+    dev:
+      home: https://cloud.tencent.com/developer/article/2588501

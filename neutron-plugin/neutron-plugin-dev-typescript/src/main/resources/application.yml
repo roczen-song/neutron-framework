@@ -1,0 +1,9 @@
+neutron:
+  dev:
+    typescript:
+      status: enabled
+      path:
+        source: /scripts
+        target: /src/neutron
+    node:
+      path: /renderer

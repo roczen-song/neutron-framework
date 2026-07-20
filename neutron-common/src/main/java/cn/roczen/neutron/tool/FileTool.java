@@ -1,0 +1,127 @@
+package cn.roczen.neutron.tool;
+
+import lombok.SneakyThrows;
+import lombok.extern.slf4j.Slf4j;
+
+import java.io.*;
+import java.util.Arrays;
+import java.util.Objects;
+
+@Slf4j
+public class FileTool {
+
+    @SneakyThrows
+    public static void copy(File source, File target) {
+        var content = read(new FileInputStream(source));
+        write(target, content);
+    }
+
+    public static void write(String path, String content) {
+        write(new File(path), content, false);
+    }
+
+    public static void write(File file, String content) {
+        write(file, content, false);
+    }
+
+    public static void createDictionary(File file) {
+        if (!file.exists()) {
+            var res = file.mkdirs();
+            if (!res) log.info("Create Dir Failed : ${}", file.getPath());
+        }
+    }
+
+    @SneakyThrows
+    public static void create(File file) {
+        if (!file.exists()) {
+            var res = file.createNewFile();
+            if (!res) log.info("Create File Failed : {}", file.getPath());
+        }
+    }
+
+    public static void delete(File file) {
+        if (file.exists()) {
+            var res = file.delete();
+            if (!res) log.info("File Delete Failed : {}", file.getPath());
+        }
+    }
+
+    @SneakyThrows
+    public static void write(File file, String content, boolean append) {
+        if (file.exists()) {
+            if (!append) {
+                delete(file);
+            }
+        } else {
+            var parent = file.getParentFile();
+            if (!parent.exists()) {
+                createDictionary(parent);
+            }
+            create(file);
+        }
+
+        try (var writer = new FileWriter(file, append)) {
+            writer.write(content);
+            writer.flush();
+        }
+
+    }
+
+//    static String readClassPathFile(String path) {
+//        var resource = new ClassPathResource(path);
+//        try (var input = resource.getInputStream()) {
+//            return read(input);
+//        }
+//    }
+
+    public static String read(String path) {
+        return read(new File(path));
+    }
+
+    @SneakyThrows
+    public static String read(File file) {
+        return read(new FileInputStream(file));
+    }
+
+    @SneakyThrows
+    public static String read(InputStream stream) {
+        try (var reader = new BufferedReader(new InputStreamReader(stream))) {
+            var builder = new NeutronStringBuilder();
+            String line;
+            while ((line = reader.readLine()) != null) {
+                builder.append(line).newline();
+            }
+            return builder.deleteLast(1).toString();
+        }
+    }
+
+
+    public static boolean exist(File file, String... paths) {
+        if (file == null || !file.exists()) return false;
+        return new File(file.getPath() + Template.DELIMITER + StringTool.join(Template.DELIMITER, paths))
+                .exists();
+    }
+
+    @SneakyThrows
+    public static void copyFromJar(File file, File target) {
+        if (!file.exists()) return;
+        if (!target.exists()) {
+            var mkDirResult = target.mkdirs();
+            if (!mkDirResult) throw new RuntimeException("Failed to create directory " + target);
+        }
+        if (file.isDirectory()) {
+            Arrays.stream(Objects.requireNonNull(file.listFiles())).forEach(it ->
+                    copyFromJar(it, new File("$target.path/$file.path"))
+            );
+            return;
+        }
+        try (var input = new FileInputStream(file); var output = new FileOutputStream(target)) {
+            byte[] buffer = new byte[2097152];
+            int readByte;
+            while ((readByte = input.read(buffer)) != -1) {
+                output.write(buffer, 0, readByte);
+            }
+        }
+    }
+
+}

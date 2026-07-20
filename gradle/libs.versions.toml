@@ -1,0 +1,30 @@
+[versions]
+groovy = "5.0.6"
+junit = "5.10.0"
+spring-boot = "4.0.6"
+lombok = "1.18.46"
+jackson = "3.1.4"
+commons-math3 = "3.6.1"
+guava = "33.4.6-jre"
+logback = "1.5.32"
+[libraries]
+commons-math3 = { module = "org.apache.commons:commons-math3", version.ref = "commons-math3" }
+guava = { module = "com.google.guava:guava", version.ref = "guava" }
+bom-junit = { group = "org.junit", name = "junit-bom", version.ref = "junit" }
+bom-spring-boot = { group = "org.springframework.boot", name = "spring-boot-dependencies", version.ref = "spring-boot" }
+lombok = { group = "org.projectlombok", name = "lombok", version.ref = "lombok" }
+jackson-databind = { group = "tools.jackson.core", name = "jackson-databind", version.ref = "jackson" }
+groovy = { group = "org.apache.groovy", name = "groovy", version.ref = "groovy" }
+logback = { group = "ch.qos.logback", name = "logback-classic", version.ref = "logback" }
+#groovy-json = { group = "org.apache.groovy", name = "groovy-json", version.ref = "groovy" }
+
+junit = { group = 'org.junit.platform', name = 'junit-platform-launcher' }
+junit-jupiter = { group = 'org.junit.jupiter', name = 'junit-jupiter' }
+
+
+spring-boot-starter = { group = "org.springframework.boot", name = "spring-boot-starter", version.ref = "spring-boot" }
+
+spring-boot-configuration-processor = { group = "org.springframework.boot", name = "spring-boot-configuration-processor", version.ref = "spring-boot" }
+[plugins]
+
+

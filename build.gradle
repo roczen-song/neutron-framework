@@ -1,0 +1,47 @@
+plugins {
+    id 'maven-publish'
+}
+allprojects {
+    group = 'cn.roczen.neutron'
+    version = '0.0.1'
+
+    repositories {
+        mavenLocal()
+        maven { url 'https://maven.aliyun.com/repository/public' }
+        mavenCentral()
+    }
+}
+
+subprojects {
+    if (it.name == 'neutron-plugin' || it.name == 'neutron-view') return
+    plugins.apply('java')
+    plugins.apply('maven-publish')
+    dependencies {
+        compileOnly libs.lombok
+        annotationProcessor libs.lombok
+        implementation platform(libs.bom.spring.boot)
+        implementation libs.logback
+
+//        testImplementation libs.groovy
+        testImplementation platform(libs.bom.junit)
+        testImplementation libs.junit
+        testImplementation libs.junit.jupiter
+        testCompileOnly libs.lombok
+        testAnnotationProcessor libs.lombok
+    }
+    publishing {
+        publications {
+            maven(MavenPublication) {
+                from components.java
+            }
+        }
+        repositories {
+            mavenLocal()
+        }
+    }
+    test {
+//        plugins.apply('groovy')
+        useJUnitPlatform()
+    }
+}
+
