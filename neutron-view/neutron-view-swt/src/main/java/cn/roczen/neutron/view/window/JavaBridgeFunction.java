@@ -9,7 +9,7 @@ import org.eclipse.swt.widgets.Shell;
 import tools.jackson.databind.ObjectMapper;
 
 public class JavaBridgeFunction extends BrowserFunction {
-    private Shell shell;
+    private final Shell shell;
     protected ActionDispatcher dispatcher;
     protected IWebviewWindow window;
     protected final ObjectMapper mapper;

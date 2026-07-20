@@ -43,7 +43,7 @@ public class SwtWindowManager implements IWindowManager {
     @Override
     public IWebviewWindow register(WindowOption option) {
         var window = new SwtWindow(this, dispatcher, option);
-        window.getShell().addDisposeListener(e -> unregister(window.uuid()));
+        window.getShell().addDisposeListener(_ -> unregister(window.uuid()));
         windows.put(window.uuid(), window);
         return window;
     }

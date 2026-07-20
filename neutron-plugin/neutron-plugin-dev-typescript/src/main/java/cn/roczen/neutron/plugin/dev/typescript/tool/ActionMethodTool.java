@@ -1,8 +1,6 @@
 package cn.roczen.neutron.plugin.dev.typescript.tool;
 
 import cn.roczen.neutron.view.model.AutowiredType;
-import cn.roczen.neutron.view.window.IWebviewWindow;
-import cn.roczen.neutron.view.window.IWebviewWindowControl;
 import org.springframework.context.ApplicationContext;
 
 

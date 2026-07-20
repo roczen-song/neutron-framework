@@ -11,7 +11,7 @@ public class NeutronDevTypescriptAutoProperties {
     @Getter
     @Setter
     protected Status status = Status.ENABLED;
-    private static String prefix = "/";
+    private static final String prefix = "/";
     @Getter
     @Setter
     protected Paths path = new Paths();

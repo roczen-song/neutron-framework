@@ -26,7 +26,7 @@ import java.util.function.Function;
 public class ActionDispatcher {
     protected ActionManager actionManager;
     protected String actionScripts;
-    protected Function<Class<?>, Object> findAutowired = clazz -> null;
+    protected Function<Class<?>, Object> findAutowired = _ -> null;
 
     public ActionDispatcher(ActionManager actionManager, Function<Class<?>, Object> findAutowired) {
         this.actionManager = actionManager;

@@ -175,11 +175,9 @@ public class JavaMethodTranslateProcessor {
         script.append(method.getName()).colon().space().bracketStart(NeutronStringBuilder.BracketLevel.SMALL);
         // 遍历方法参数，构建参数部分的TypeScript代码
         if (!parameters.isEmpty()) {
-            parameters.forEach(parameter -> {
-                script.append(parameter.name)
-                        .append(parameter.required ? ": " : "?: ")
-                        .append(parameter.tsTypeModel.getTsType()).append(",").space();
-            });
+            parameters.forEach(parameter -> script.append(parameter.name)
+                    .append(parameter.required ? ": " : "?: ")
+                    .append(parameter.tsTypeModel.getTsType()).append(",").space());
             // 移除最后一个逗号和空格
             var unuse = script.delete(script.length() - 2, script.length());
         }

@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 class SwtWindowManagerTest {
 
     @Action("test")
-    public class TestAction {
+    public static class TestAction {
         public String testMethod1(Request request, String testArg) {
             return "request:{$request} -- $testArg";
         }

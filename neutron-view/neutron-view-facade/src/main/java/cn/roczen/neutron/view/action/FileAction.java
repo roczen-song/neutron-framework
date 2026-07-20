@@ -1,8 +1,6 @@
 package cn.roczen.neutron.view.action;
 
 import cn.roczen.neutron.annotation.Action;
-import cn.roczen.neutron.view.option.selector.FileSelectorFilter;
-import cn.roczen.neutron.view.option.selector.FileSelectorFilters;
 import cn.roczen.neutron.view.option.selector.FileSelectorOption;
 import cn.roczen.neutron.view.window.IWebviewWindowOperation;
 

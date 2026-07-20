@@ -7,7 +7,7 @@ public class CacheTool {
     private static final ConcurrentHashMap<Object, ConcurrentHashMap<Object, Object>> cache = new ConcurrentHashMap<>();
 
     public static <K, V> V computeIfAbsent(Object subject, K key, Function<K, V> mappingFunction) {
-        ConcurrentHashMap<Object, Object> rawMap = cache.computeIfAbsent(subject, k -> new ConcurrentHashMap<>());
+        ConcurrentHashMap<Object, Object> rawMap = cache.computeIfAbsent(subject, _ -> new ConcurrentHashMap<>());
         @SuppressWarnings("unchecked")
         ConcurrentHashMap<K, V> map = (ConcurrentHashMap<K, V>) rawMap;
         return map.computeIfAbsent(key, mappingFunction);

@@ -13,7 +13,7 @@ for (let $element of $dragable) {
         $dragableState.x = e.clientX
         $dragableState.y = e.clientY
     })
-    $element.addEventListener('mouseup', e => {
+    $element.addEventListener('mouseup', _ => {
         $dragableState.mouseDown = false
     })
     $element.addEventListener('mousemove', e => {

@@ -8,7 +8,7 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.core.annotation.Order;
 
-@Order(Integer.MAX_VALUE)
+@Order()
 public class ApplicationStartLastestListener implements ApplicationRunner {
     protected final IWindowManager windowManager;
     protected final NeutronAutoProperties properties;
@@ -20,7 +20,7 @@ public class ApplicationStartLastestListener implements ApplicationRunner {
     }
 
     @Override
-    public void run(@NonNull ApplicationArguments args) throws Exception {
+    public void run(@NonNull ApplicationArguments args) {
         var viewInitializing = new ViewInitializing(windowManager, properties);
         viewInitializing.init();
     }

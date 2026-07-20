@@ -6,6 +6,7 @@ import cn.roczen.neutron.plugin.dev.typescript.listener.NeutronDevelopTypescript
 import cn.roczen.neutron.plugin.dev.typescript.properties.NeutronDevNodeAutoProperties;
 import cn.roczen.neutron.plugin.dev.typescript.properties.NeutronDevTypescriptAutoProperties;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.ApplicationContext;
@@ -24,7 +25,7 @@ public class NeutronDevelopTypescriptAutoConfiguration {
 
     @Bean
     public NeutronDevelopTypescriptApplicationStartedListener neutronDevelopTypescriptApplicationStartedListener(
-            ApplicationContext context, IActionManager actionManager,
+            ApplicationContext context,@Autowired(required = false) IActionManager actionManager,
             NeutronDevTypescriptAutoProperties properties, NeutronDevNodeAutoProperties nodeAutoProperties,
             ResourceLoader loader) {
         return new NeutronDevelopTypescriptApplicationStartedListener(context, actionManager, properties, nodeAutoProperties, loader);

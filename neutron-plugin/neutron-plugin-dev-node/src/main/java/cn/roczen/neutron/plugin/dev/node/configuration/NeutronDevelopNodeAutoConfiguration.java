@@ -5,6 +5,7 @@ import cn.roczen.neutron.plugin.dev.node.listener.NeutronDevelopNodeWindowBefore
 import cn.roczen.neutron.plugin.dev.node.properties.NeutronDevNodeAutoProperties;
 import cn.roczen.neutron.starter.properties.NeutronAutoProperties;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -18,7 +19,7 @@ public class NeutronDevelopNodeAutoConfiguration {
 
     @Bean
     public NeutronDevelopNodeWindowBeforeCreateListener neutronDevelopNodeWindowBeforeCreateListener(
-            NeutronDevNodeAutoProperties properties, NeutronAutoProperties neutronAutoProperties) {
+            NeutronDevNodeAutoProperties properties, @Autowired(required = false) NeutronAutoProperties neutronAutoProperties) {
         return new NeutronDevelopNodeWindowBeforeCreateListener(properties, neutronAutoProperties);
     }
 

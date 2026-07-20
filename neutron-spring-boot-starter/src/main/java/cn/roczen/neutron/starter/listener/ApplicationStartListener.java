@@ -20,7 +20,7 @@ public class ApplicationStartListener implements ApplicationRunner {
     }
 
     @Override
-    public void run(@NonNull ApplicationArguments args) throws Exception {
+    public void run(@NonNull ApplicationArguments args) {
         var actionInitializing = new ActionInitializing(actionManager, context);
         actionInitializing.registerActionHandles();
     }
