@@ -1,0 +1,42 @@
+plugins {
+    id 'java'
+    id 'java-gradle-plugin'
+    id 'maven-publish'
+}
+
+group = 'cn.roczen.neutron.plugin'
+version = '0.0.1'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation gradleApi()
+    implementation localGroovy()
+}
+
+gradlePlugin {
+    plugins {
+        jpackagePlugin {
+            id = 'cn.roczen.neutron.plugin.deploy'
+            implementationClass = 'cn.roczen.neutron.plugin.deploy.NeutronDeployPlugin'
+            displayName = 'Neutron Deploy Plugin'
+            description = 'A Gradle plugin for deploying Spring Boot applications'
+        }
+    }
+}
+publishing {
+    publications {
+        pluginMaven(MavenPublication) {
+            groupId = project.group
+            artifactId = project.name
+            version = project.version
+        }
+    }
+}

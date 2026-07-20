@@ -1,0 +1,11 @@
+plugins{
+    id 'maven-publish'
+}
+dependencies {
+    implementation project(':neutron-common')
+    implementation project(':neutron-spring-boot-starter')
+    implementation libs.spring.boot.starter
+}
+test {
+    useJUnitPlatform()
+}

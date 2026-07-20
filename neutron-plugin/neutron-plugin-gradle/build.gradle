@@ -1,0 +1,42 @@
+plugins {
+    id 'groovy'
+    id 'java-gradle-plugin'
+    id 'maven-publish'
+}
+
+group = 'cn.roczen.neutron.plugin'
+version = '0.0.1'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation gradleApi()
+    implementation localGroovy()
+}
+
+gradlePlugin {
+    plugins {
+        jpackagePlugin {
+            id = 'cn.roczen.neutron.plugin.gradle'
+            implementationClass = 'cn.roczen.neutron.plugin.gradle.NeutronPluginGradle'
+            displayName = 'Neutron Plugin Gradle'
+            description = 'A Gradle plugin for neutron framework'
+        }
+    }
+}
+publishing {
+    publications {
+        pluginMaven(MavenPublication) {
+            groupId = project.group
+            artifactId = project.name
+            version = project.version
+        }
+    }
+}
