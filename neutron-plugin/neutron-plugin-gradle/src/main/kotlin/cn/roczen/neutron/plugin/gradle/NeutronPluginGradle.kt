@@ -106,7 +106,7 @@ class NeutronPluginGradle : Plugin<Project> {
         }
         if (extension.generateAuto.get()) {
             project.tasks.named("classes").configure { task ->
-                task.finalizedBy(generateJavascriptTask, generateTypescriptTask)
+                task.finalizedBy(generateTypescriptTask, generateJavascriptTask)
             }
         }
     }
