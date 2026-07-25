@@ -9,6 +9,7 @@ import javax.inject.Inject;
 public class NeutronPluginExtension {
     protected final NeutronDeployExtension deploy;
     protected final NeutronTypescriptExtension typescript;
+    protected final NeutronGenerateExtension generate;
 
     public NeutronDeployExtension getDeploy() {
         return deploy;
@@ -18,22 +19,26 @@ public class NeutronPluginExtension {
         return typescript;
     }
 
+    public NeutronGenerateExtension getGenerate() {
+        return generate;
+    }
+
     @Inject
     public NeutronPluginExtension(Project project, ObjectFactory objectFactory) {
         deploy = objectFactory.newInstance(NeutronDeployExtension.class);
         typescript = objectFactory.newInstance(NeutronTypescriptExtension.class);
-        project.getExtensions().add("deploy", deploy);
+        generate = objectFactory.newInstance(NeutronGenerateExtension.class);
+        project.getExtensions().add("generate", generate);
         project.getExtensions().add("typescript", typescript);
+        project.getExtensions().add("deploy", deploy);
     }
 
     public static NeutronPluginExtension obtainNeutronExtension(Project project) {
         ExtensionContainer extensions = project.getExtensions();
-        // 先尝试按类型查找（优先推荐，类型安全）
         NeutronPluginExtension existing = extensions.findByType(NeutronPluginExtension.class);
         if (existing != null) {
             return existing;
         }
-        // 不存在则新建
         return extensions.create("neutron", NeutronPluginExtension.class);
     }
 }

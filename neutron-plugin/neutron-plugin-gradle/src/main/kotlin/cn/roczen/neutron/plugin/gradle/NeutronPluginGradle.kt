@@ -19,7 +19,8 @@ class NeutronPluginGradle : Plugin<Project> {
     private var generated2: Boolean = false
     override fun apply(project: Project) {
         val root = NeutronPluginExtension.obtainNeutronExtension(project)
-        val extension = root.typescript
+        val typescriptExtension = root.typescript
+        val generateExtension = root.generate
         project.tasks.withType(JavaCompile::class.java).configureEach { task: JavaCompile ->
             task.options.encoding = "UTF-8"
             task.options.compilerArgs.addAll(
@@ -52,7 +53,7 @@ class NeutronPluginGradle : Plugin<Project> {
             task.doLast {
                 val runtimeClasspath: FileCollection = mainSourceSet.runtimeClasspath
                 val files = runtimeClasspath.files.filter { file ->
-                    extension.scanSkipJars.get().stream().noneMatch { scanSkipJar ->
+                    generateExtension.scanSkipJars.get().stream().noneMatch { scanSkipJar ->
                         file.name.contains(scanSkipJar)
                     }
                 }
@@ -61,7 +62,7 @@ class NeutronPluginGradle : Plugin<Project> {
                 try {
                     val mainPath = project.layout.projectDirectory.dir("src/main").asFile.absolutePath
                     var saveFileName = mainPath
-                    saveFileName += if (extension.generatePath.isPresent) extension.generatePath.get() else "$mainPath/renderer/src/neutron"
+                    saveFileName += if (generateExtension.path.isPresent) generateExtension.path.get() else "$mainPath/renderer/src/neutron"
                     val file = File("$saveFileName\\neutron-api.js")
                     if (!file.parentFile.exists())
                         file.parentFile.mkdirs()
@@ -72,7 +73,7 @@ class NeutronPluginGradle : Plugin<Project> {
             }
         }
         val generateTypescriptTask = project.tasks.register("generateTypescript") { task ->
-            if (!extension.enabled.get()) return@register
+            if (!typescriptExtension.enabled.get()) return@register
             if (generated2) return@register
             generated2 = true
             val javaExtension = project.extensions.getByType(JavaPluginExtension::class.java)
@@ -85,7 +86,7 @@ class NeutronPluginGradle : Plugin<Project> {
             task.doLast {
                 val runtimeClasspath: FileCollection = mainSourceSet.runtimeClasspath
                 val files = runtimeClasspath.files.filter { file ->
-                    extension.scanSkipJars.get().stream().noneMatch { scanSkipJar ->
+                    generateExtension.scanSkipJars.get().stream().noneMatch { scanSkipJar ->
                         file.name.contains(scanSkipJar)
                     }
                 }
@@ -94,7 +95,7 @@ class NeutronPluginGradle : Plugin<Project> {
                 try {
                     val mainPath = project.layout.projectDirectory.dir("src/main").asFile.absolutePath
                     var saveFileName = mainPath
-                    saveFileName += if (extension.generatePath.isPresent) extension.generatePath.get() else "$mainPath/renderer/src/neutron"
+                    saveFileName += if (generateExtension.path.isPresent) generateExtension.path.get() else "$mainPath/renderer/src/neutron"
                     val file = File("$saveFileName\\neutron.ts")
                     if (!file.parentFile.exists())
                         file.parentFile.mkdirs()
@@ -104,9 +105,13 @@ class NeutronPluginGradle : Plugin<Project> {
                 }
             }
         }
-        if (extension.generateAuto.get()) {
+
+        project.tasks.named("classes").configure { task ->
+            task.finalizedBy(generateJavascriptTask)
+        }
+        if (typescriptExtension.auto.get()) {
             project.tasks.named("classes").configure { task ->
-                task.finalizedBy(generateTypescriptTask, generateJavascriptTask)
+                task.finalizedBy(generateTypescriptTask)
             }
         }
     }

@@ -45,6 +45,9 @@ dependencies {
 
 
 neutron {
+    generate{
+        path.set("/renderer/src/neutron")
+    }
     typescript {
         enabled.set(true)
     }
