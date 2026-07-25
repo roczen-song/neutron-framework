@@ -1,8 +1,6 @@
 package cn.roczen.neutron.plugin.gradle.generate.javascript
 
 import cn.roczen.neutron.plugin.gradle.generate.NeutronClassLoader
-import org.gradle.api.internal.lambdas.SerializableLambdas.action
-import org.gradle.api.problems.internal.GradleCoreProblemGroup.scripts
 import java.io.File
 import java.lang.reflect.Method
 
@@ -29,18 +27,11 @@ class NeutronJavascriptGenerator {
 
     fun generate(alias: String, method: Method): String {
         val builder = StringBuilder()
-        builder.append("${method.name}: function (")
-        method.parameters.forEachIndexed { index, parameter ->
-            if (index > 0) builder.append(", ")
-            builder.append(parameter.name)
-        }
-        builder.append(") {")
-        builder.append($$"\n\treturn neutron.$action(\"$${alias}\", \"$${method.name}\"")
-        method.parameters.forEach { parameter ->
-            builder.append(", ")
-            builder.append(parameter.name)
-        }
-        builder.append(")\n}")
+        val parameterString = method.parameters.filter { parameter ->
+            !loader.autowiredable.contains(parameter.type)
+        }.joinToString(", ") { parameter -> parameter.name }
+        builder.append("${method.name}: function ($parameterString) {")
+        builder.append($$"\n\treturn neutron.$action(\"$${alias}\", \"$${method.name}\",$$parameterString)\n}")
         return builder.toString()
     }
 
