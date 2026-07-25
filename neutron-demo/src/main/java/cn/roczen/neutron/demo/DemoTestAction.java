@@ -1,34 +1,48 @@
 package cn.roczen.neutron.demo;
 
-import cn.roczen.neutron.action.NeutronAction;
 import cn.roczen.neutron.annotation.Action;
+import cn.roczen.neutron.model.Status;
+import cn.roczen.neutron.view.model.Point;
+import cn.roczen.neutron.view.option.WindowOption;
 
-import java.awt.*;
 import java.util.List;
+import java.util.Map;
 
 @Action("demo")
 public class DemoTestAction {
-    public String[] testAutowired(NeutronAction action) {
-        return new String[]{action.version()};
+
+    public Status testEnum() {
+        return Status.ENABLED;
     }
 
-    public TestModel[] testModelArrayReturn(TestModel[] model) {
-        return new TestModel[0];
+    public WindowOption.WindowType testInnerEnum() {
+        return WindowOption.WindowType.TITLELESS;
     }
 
-    public void testModelArray(TestModel[] model) {
-        return;
-    }
-
-    public void testModel(TestModel model) {
-        return;
+    public String testComplex(Point point, Point[] points, List<Point> pointList, Map<String, Point> map) {
+        return "hello world4" + point;
     }
 
     public int testInt() {
         return 1;
     }
 
-    public String testArrayInteger(List<Integer> name) {
+    public long testLong() {
+        return 1L;
+    }
+
+    public void testModel(TestModel model) {
+    }
+
+    public void testModelArray(TestModel[] model) {
+    }
+
+    public TestModel[] testModelArrayReturn(TestModel[] model) {
+        return new TestModel[0];
+    }
+
+
+    public String testListInteger(List<Integer> name) {
         return "hello world2";
     }
 
@@ -36,20 +50,9 @@ public class DemoTestAction {
         return "hello world2";
     }
 
-    public String test() {
-        return "hello world";
-    }
-
-    public String test2(String name) {
-        return "hello world2";
-    }
-
-    public String test3(String name, int age) {
+    public String testMulti(String name, int age) {
         return "hello world3";
     }
 
-    public String test4(Point point) {
-        return "hello world4" + point;
-    }
 
 }

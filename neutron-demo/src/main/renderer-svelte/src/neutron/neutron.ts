@@ -1,4 +1,4 @@
-// noinspection DuplicatedCode
+/*--------auto generate <basic> start--------*/
 declare function $bridge(data: string): Promise<string>
 
 export interface Neutron {
@@ -15,16 +15,14 @@ export interface Response<T> {
     payload: T
 }
 
-
 const R4 = () => {
-    return (((1 + Math.random()) * 0x10000) | 0).toString(16).substring(1);
+    return (((1 + Math.random()) * 0x10000) | 0).toString(16).substring(1)
 }
 
 const guid = () => {
-    return (R4() + "-" + R4() + "-" + R4() + "-" + R4() + "-" + R4());
+    return (R4() + "-" + R4() + "-" + R4() + "-" + R4() + "-" + R4())
 }
 
-// noinspection DuplicatedCode
 class NeutronImpl implements Neutron {
     $action<T>(action: string, method: string, ...args: object[]): Promise<Response<T>> {
         return new Promise<Response<T>>(async (resolve, reject) => {
@@ -45,94 +43,133 @@ export interface INeutronActions {
 }
 
 export const neutron: Neutron & INeutronActions = new NeutronImpl() as Neutron & INeutronActions
+/*--------auto generate <basic> end--------*/
 
-// Automatic Generation Start
 
-
-// Automatic Generation Interface Start
-export interface FileSelectorOption {
-    root: string;
-    multiple: boolean;
-    filters: FileSelectorFilters;
-    saveName: string;
-    title: string;
-    type: FileSelectorOptionType;
-}
-
-export interface FileSelectorFilter {
-    extensions: string[];
-    name: string;
-}
-
-export type FileSelectorOptionType = "OPEN" | "SAVE";
-
-export interface TestModel2 {
-    keys: string[];
-    id: number;
-    age: number;
-}
-
-export interface FileSelectorFilters {
-    filters: FileSelectorFilter[];
-}
-
-export interface Point {
-    x: number;
-    y: number;
-}
-
-export interface TestModel {
-    keys: string[];
-    id: number;
-    model2s: TestModel2[];
-    map: Map<string, string[]>;
-    age: number;
-}
-
-// Automatic Generation Interface End
-
-// Automatic Generation Actions Start
+/*--------auto generate <actions> start--------*/
 export interface DemoTestAction {
-    test: () => Promise<Response<string>>;
-    testArrayInteger: (name: number[]) => Promise<Response<string>>;
-    testModelArrayReturn: (model: TestModel[]) => Promise<Response<TestModel[]>>;
-    testAutowired: () => Promise<Response<string[]>>;
-    testModelArray: (model: TestModel[]) => Promise<Response<void>>;
-    testArrayString: (name: string[]) => Promise<Response<string>>;
-    testInt: () => Promise<Response<number>>;
-    test4: (point: Point) => Promise<Response<string>>;
-    testModel: (model: TestModel) => Promise<Response<void>>;
-    test3: (name: string, age: number) => Promise<Response<string>>;
-    test2: (name: string) => Promise<Response<string>>;
-}
+    //generate from class : cn.roczen.neutron.demo.DemoTestAction
 
-export interface WindowAction {
-    close: () => Promise<Response<void>>;
-    isMaximized: () => Promise<Response<boolean>>;
-    maximize: (maximized: boolean) => Promise<Response<void>>;
-    minimize: () => Promise<Response<void>>;
-}
-
-export interface NeutronAction {
-    version: () => Promise<Response<string>>;
+    //generate from method : cn.roczen.neutron.demo.DemoTestAction.testModel(model : cn.roczen.neutron.demo.TestModel)
+    testModel: (model: TestModel) => Promise<Response<void>>
+    //generate from method : cn.roczen.neutron.demo.DemoTestAction.testEnum()
+    testEnum: () => Promise<Response<Status>>
+    //generate from method : cn.roczen.neutron.demo.DemoTestAction.testLong()
+    testLong: () => Promise<Response<number>>
+    //generate from method : cn.roczen.neutron.demo.DemoTestAction.testMulti(name : java.lang.String, age : int)
+    testMulti: (name: string, age: number) => Promise<Response<string>>
+    //generate from method : cn.roczen.neutron.demo.DemoTestAction.testInt()
+    testInt: () => Promise<Response<number>>
+    //generate from method : cn.roczen.neutron.demo.DemoTestAction.testArrayString(name : java.util.List)
+    testArrayString: (name: string[]) => Promise<Response<string>>
+    //generate from method : cn.roczen.neutron.demo.DemoTestAction.testInnerEnum()
+    testInnerEnum: () => Promise<Response<WindowType>>
+    //generate from method : cn.roczen.neutron.demo.DemoTestAction.testComplex(point : cn.roczen.neutron.view.model.Point, points : cn.roczen.neutron.view.model.Point[], pointList : java.util.List, map : java.util.Map)
+    testComplex: (point: Point, points: Point[], pointList: Point[], map: Map<string, Point>) => Promise<Response<string>>
+    //generate from method : cn.roczen.neutron.demo.DemoTestAction.testModelArrayReturn(model : cn.roczen.neutron.demo.TestModel[])
+    testModelArrayReturn: (model: TestModel[]) => Promise<Response<TestModel[]>>
+    //generate from method : cn.roczen.neutron.demo.DemoTestAction.testListInteger(name : java.util.List)
+    testListInteger: (name: number[]) => Promise<Response<string>>
+    //generate from method : cn.roczen.neutron.demo.DemoTestAction.testModelArray(model : cn.roczen.neutron.demo.TestModel[])
+    testModelArray: (model: TestModel[]) => Promise<Response<void>>
 }
 
 export interface FileAction {
-    openFileSelector: (option: FileSelectorOption) => Promise<Response<string[]>>;
+    //generate from class : cn.roczen.neutron.view.action.FileAction
+
+    //generate from method : cn.roczen.neutron.view.action.FileAction.openFileSelector(operation : cn.roczen.neutron.view.window.IWebviewWindowOperation, option : cn.roczen.neutron.view.option.selector.FileSelectorOption)
+    openFileSelector: (operation: IWebviewWindowOperation, option: FileSelectorOption) => Promise<Response<string[]>>
 }
 
-// Automatic Generation Actions End
+export interface WindowAction {
+    //generate from class : cn.roczen.neutron.view.action.WindowAction
 
-export interface INeutronActions {
-    demo: DemoTestAction,
-    DemoTestAction: DemoTestAction,
-    neutron: NeutronAction,
-    NeutronAction: NeutronAction,
-    window: WindowAction,
-    WindowAction: WindowAction,
-    file: FileAction,
-    FileAction: FileAction
+    //generate from method : cn.roczen.neutron.view.action.WindowAction.close(control : cn.roczen.neutron.view.window.IWebviewWindowControl)
+    close: (control: IWebviewWindowControl) => Promise<Response<void>>
+    //generate from method : cn.roczen.neutron.view.action.WindowAction.minimize(control : cn.roczen.neutron.view.window.IWebviewWindowControl)
+    minimize: (control: IWebviewWindowControl) => Promise<Response<void>>
+    //generate from method : cn.roczen.neutron.view.action.WindowAction.maximize(control : cn.roczen.neutron.view.window.IWebviewWindowControl, maximized : boolean)
+    maximize: (control: IWebviewWindowControl, maximized: boolean) => Promise<Response<void>>
+    //generate from method : cn.roczen.neutron.view.action.WindowAction.isMaximized(control : cn.roczen.neutron.view.window.IWebviewWindowControl)
+    isMaximized: (control: IWebviewWindowControl) => Promise<Response<boolean>>
 }
 
+export interface NeutronAction {
+    //generate from class : cn.roczen.neutron.action.NeutronAction
 
-// Automatic Generation End
+    //generate from method : cn.roczen.neutron.action.NeutronAction.version()
+    version: () => Promise<Response<string>>
+}
+
+/*--------auto generate <actions> end--------*/
+
+
+/*--------auto generate <models> start--------*/
+
+//generate from class : cn.roczen.neutron.demo.TestModel2
+export interface TestModel2 {
+    id: number
+    age: number
+    keys: string[]
+    requestorTypes: RequestorType[]
+}
+
+//generate from class : cn.roczen.neutron.demo.TestModel
+export interface TestModel {
+    id: number
+    age: number
+    keys: string[]
+    model2s: TestModel2[]
+    map: Record<string, string>
+}
+
+//generate from class : cn.roczen.neutron.model.Status
+export type Status = "ENABLED" | "DISABLED" | "$VALUES"
+
+//generate from class : cn.roczen.neutron.view.option.WindowOption.WindowType
+export type WindowType = "NORMAL" | "TITLELESS" | "MODAL" | "$VALUES"
+
+//generate from class : cn.roczen.neutron.view.model.Point
+export interface Point {
+    x: number
+    y: number
+}
+
+//generate from class : cn.roczen.neutron.view.window.IWebviewWindowOperation
+export interface IWebviewWindowOperation {
+}
+
+//generate from class : cn.roczen.neutron.view.option.selector.FileSelectorOptionType
+export type FileSelectorOptionType = "OPEN" | "SAVE" | "$VALUES"
+
+//generate from class : cn.roczen.neutron.view.option.selector.FileSelectorFilter
+export interface FileSelectorFilter {
+    name: string
+    extensions: string[]
+    IMAGE: FileSelectorFilter
+    TEXT: FileSelectorFilter
+    VIDEO: FileSelectorFilter
+    AUDIO: FileSelectorFilter
+    ALL: FileSelectorFilter
+}
+
+//generate from class : cn.roczen.neutron.view.option.selector.FileSelectorFilters
+export interface FileSelectorFilters {
+    filters: FileSelectorFilter[]
+}
+
+//generate from class : cn.roczen.neutron.view.option.selector.FileSelectorOption
+export interface FileSelectorOption {
+    title: string
+    root: string
+    multiple: boolean
+    type: FileSelectorOptionType
+    filters: FileSelectorFilters
+    saveName: string
+}
+
+//generate from class : cn.roczen.neutron.view.window.IWebviewWindowControl
+export interface IWebviewWindowControl {
+}
+
+/*--------auto generate <models> end--------*/

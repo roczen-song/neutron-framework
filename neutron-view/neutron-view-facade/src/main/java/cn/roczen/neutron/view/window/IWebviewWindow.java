@@ -1,8 +1,10 @@
 package cn.roczen.neutron.view.window;
 
+import cn.roczen.neutron.annotation.Autowiredable;
 import cn.roczen.neutron.view.model.Margin;
 import cn.roczen.neutron.view.model.Point;
 
+@Autowiredable
 public interface IWebviewWindow {
 
     String uuid();

@@ -28,12 +28,12 @@ public class NeutronDeployExtension {
 
     @Inject
     public NeutronDeployExtension(ObjectFactory objectFactory) {
+        enabled = objectFactory.property(Boolean.class);
         appName = objectFactory.property(String.class);
         type = objectFactory.property(String.class);
         vendor = objectFactory.property(String.class);
         description = objectFactory.property(String.class);
         destDir = objectFactory.property(String.class);
         javaOptions = objectFactory.listProperty(String.class);
-        enabled = objectFactory.property(Boolean.class);
     }
 }

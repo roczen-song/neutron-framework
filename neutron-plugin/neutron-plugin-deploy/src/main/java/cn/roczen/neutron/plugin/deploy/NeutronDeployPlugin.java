@@ -1,13 +1,20 @@
 package cn.roczen.neutron.plugin.deploy;
 
+import lombok.SneakyThrows;
+import org.gradle.api.GradleException;
 import org.gradle.api.Plugin;
 import org.gradle.api.Project;
 
 public class NeutronDeployPlugin implements Plugin<Project> {
     @Override
+    @SneakyThrows
     public void apply(Project project) {
-        NeutronExtension rootE = project.getExtensions().create("neutron", NeutronExtension.class);
-        var extension = rootE.getDeploy();
+        var rootE = project.getExtensions().getByName("neutron");
+        if (rootE == null) {
+            throw new GradleException("请先应用 cn.roczen.neutron.plugin.gradle 插件");
+        }
+        var ext = rootE.getClass().getMethod("getDeploy").invoke(rootE);
+        var extension = new NeutronDeployExtension(project.getObjects());
         extension.getAppName().convention("NeutronApp-" + project.getVersion());
         extension.getType().convention("app-image");
         extension.getVendor().convention("Roczen");

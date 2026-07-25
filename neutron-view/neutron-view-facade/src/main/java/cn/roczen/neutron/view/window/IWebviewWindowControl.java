@@ -1,9 +1,11 @@
 package cn.roczen.neutron.view.window;
 
 
+import cn.roczen.neutron.annotation.Autowiredable;
 import cn.roczen.neutron.view.model.Dimension;
 import cn.roczen.neutron.view.model.Point;
 
+@Autowiredable
 public interface IWebviewWindowControl {
 
     void minimize();

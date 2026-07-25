@@ -1,4 +1,0 @@
-dependencies {
-    implementation project(':neutron-common')
-}
-compileJava.options.compilerArgs.add '-parameters'
