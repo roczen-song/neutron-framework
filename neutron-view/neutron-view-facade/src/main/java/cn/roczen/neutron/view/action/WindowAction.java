@@ -1,10 +1,18 @@
 package cn.roczen.neutron.view.action;
 
 import cn.roczen.neutron.annotation.Action;
+import cn.roczen.neutron.view.model.Point;
+import cn.roczen.neutron.view.service.WindowMoveService;
 import cn.roczen.neutron.view.window.IWebviewWindowControl;
 
 @Action("window")
 public class WindowAction {
+    protected WindowMoveService moveService = new WindowMoveService();
+
+    public void moveStart(IWebviewWindowControl window, Point point) {
+        moveService.moveStart(window,point);
+    }
+
     public void minimize(IWebviewWindowControl control) {
         control.minimize();
     }

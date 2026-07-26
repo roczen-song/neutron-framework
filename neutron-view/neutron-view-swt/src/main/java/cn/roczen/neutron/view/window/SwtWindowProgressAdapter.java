@@ -22,11 +22,11 @@ public class SwtWindowProgressAdapter extends ProgressAdapter {
     @Override
     public void completed(ProgressEvent event) {
         super.completed(event);
-        window.loadScriptFile("W:\\neutron-framework\\neutron-home\\neutron.js");
+//        window.loadScriptFile("W:\\neutron-framework\\neutron-home\\neutron.js");
         if (window.option.getType() ==  WindowOption.WindowType.TITLELESS) {
             window.loadScriptFile("W:\\neutron-framework\\neutron-home\\neutron-titleless.js");
         }
-        window.loadScript(dispatcher.getActionCallScripts());
+//        window.loadScript(dispatcher.getActionCallScripts());
         window.execute("if(loaded&&(typeof loaded === 'function'))loaded()");
     }
 

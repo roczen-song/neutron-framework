@@ -6,12 +6,19 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
+import tools.jackson.databind.JavaType;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.type.TypeFactory;
 
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 import java.lang.reflect.Method;
+import java.lang.reflect.ParameterizedType;
+import java.lang.reflect.Type;
 import java.util.Arrays;
+import java.util.Collection;
+import java.util.Map;
 
 @Getter
 @Setter
@@ -21,19 +28,82 @@ public class MethodInvoker {
     protected final Method method;
     protected final Object[] args;
     protected final MethodHandle handle;
+    protected static final ObjectMapper mapper = new ObjectMapper();
 
     public MethodInvoker(Object target, Method method, Object[] args) {
-        this.args = args;
+        this.args = this.parseArgs(method, args);
         this.method = method;
         this.target = target;
         var identifier = getIdentifier();
         this.handle = CacheTool.computeIfAbsent("MethodInvoker.MethodHandle", identifier, _ -> createHandle());
     }
 
+    protected Object[] parseArgs(Method method, Object[] args) {
+        Class<?>[] paramRawTypes = method.getParameterTypes();
+        Type[] paramGenericTypes = method.getGenericParameterTypes();
+        int paramCount = paramRawTypes.length;
+
+        if (args.length != paramCount) {
+            throw new IllegalArgumentException("参数数量不匹配");
+        }
+
+        Object[] targetArgs = new Object[paramCount];
+        TypeFactory typeFactory = mapper.getTypeFactory();
+
+        for (int i = 0; i < paramCount; i++) {
+            Object source = args[i];
+            Class<?> rawCls = paramRawTypes[i];
+            Type genericType = paramGenericTypes[i];
+
+            // 空值直接放行
+            if (source == null) {
+                targetArgs[i] = null;
+                continue;
+            }
+
+
+            if (Collection.class.isAssignableFrom(rawCls)) {
+                JavaType javaType;
+                if (genericType instanceof ParameterizedType) {
+                    javaType = typeFactory.constructType(genericType);
+                } else {
+                    javaType = typeFactory.constructCollectionType(
+                            (Class<? extends Collection>) rawCls, Object.class
+                    );
+                }
+                targetArgs[i] = mapper.convertValue(source, javaType);
+                continue;
+            }
+
+            if (Map.class.isAssignableFrom(rawCls)) {
+                JavaType javaType;
+                if (genericType instanceof ParameterizedType) {
+                    javaType = typeFactory.constructType(genericType);
+                } else {
+                    javaType = typeFactory.constructMapType(
+                            (Class<? extends Map>) rawCls, Object.class, Object.class
+                    );
+                }
+                targetArgs[i] = mapper.convertValue(source, javaType);
+                continue;
+            }
+
+            // 类型完全一致，无需转换
+            if (rawCls.isInstance(source)) {
+                targetArgs[i] = source;
+                continue;
+            }
+            // ========== 分支3：普通实体、基础类型、枚举 ==========
+            targetArgs[i] = mapper.convertValue(source, rawCls);
+        }
+        return targetArgs;
+    }
+
+
     protected MethodHandle createHandle() {
         try {
             MethodHandles.Lookup lookup = MethodHandles.publicLookup();
-            MethodType type = MethodType.methodType(method.getReturnType(), method.getParameterTypes());
+            MethodType type = MethodType.methodType(this.method.getReturnType(), method.getParameterTypes());
             MethodHandle handle = lookup.findVirtual(target.getClass(), method.getName(), type);
             handle.bindTo(target);
             return handle;

@@ -1,5 +1,7 @@
 dependencies {
     implementation (project(":neutron-common"))
+    implementation("com.github.kwhat:jnativehook:2.2.2")
+    implementation(libs.jackson.databind)
     implementation(libs.logback)
     compileOnly(libs.lombok)
     annotationProcessor(libs.lombok)

@@ -88,7 +88,7 @@ class NeutronClassLoader private constructor(files: List<File>) {
         val model: TsTypeModel
         try {
             model = TSTranslateTool.translateType(clazz, type)
-        } catch (e: Exception) {
+        } catch (ignore: Exception) {
             throw RuntimeException("无法获取参数类型")
         }
         if (model.type == ParameterType.BASIC || model.type == ParameterType.VOID) return
@@ -98,7 +98,6 @@ class NeutronClassLoader private constructor(files: List<File>) {
         }
         clazz.declaredFields.forEach { field ->
             if (Modifier.isStatic(field.modifiers)) return@forEach
-            println("${field.name}, ${field.type}, ${field.genericType}")
             addToModel(field.type, result, field.genericType)
         }
         model.generics.forEach {
@@ -172,7 +171,14 @@ class NeutronClassLoader private constructor(files: List<File>) {
         }
         map.values.filter { clazz ->
             clazz.annotations.any {
-                it.annotationClass.qualifiedName == "org.springframework.stereotype.Component" || it.annotationClass.qualifiedName == "org.springframework.stereotype.Service" || it.annotationClass.qualifiedName == "org.springframework.stereotype.Repository" || it.annotationClass.qualifiedName == "org.springframework.stereotype.Configuration" || it.annotationClass.qualifiedName == "org.springframework.stereotype.RestController" || it.annotationClass.qualifiedName == "org.springframework.stereotype.Controller" || it.annotationClass.qualifiedName == "org.springframework.stereotype.Component"
+                val name = it.annotationClass.qualifiedName
+                name == "cn.roczen.neutron.annotation.Autowiredable"
+                        || name == "org.springframework.stereotype.Component"
+                        || name == "org.springframework.stereotype.Service"
+                        || name == "org.springframework.stereotype.Repository"
+                        || name == "org.springframework.stereotype.Configuration"
+                        || name == "org.springframework.stereotype.RestController"
+                        || name == "org.springframework.stereotype.Controller"
             }
         }.forEach { clazz ->
             result.add(clazz)

@@ -5,7 +5,6 @@ import cn.roczen.neutron.manager.ActionManager;
 import cn.roczen.neutron.tool.StringTool;
 import cn.roczen.neutron.view.model.Request;
 import lombok.extern.slf4j.Slf4j;
-import org.junit.jupiter.api.Test;
 
 @Slf4j
 class ActionDispatcherTest {
@@ -30,13 +29,4 @@ class ActionDispatcherTest {
         log.info("response:$response");
     }
 
-    @Test
-    void getActionCallScriptsTest() {
-        var manager = new ActionManager();
-
-        manager.register(new TestAction());
-        var dispatcher = new ActionDispatcher(manager);
-        var actionScripts = dispatcher.getActionCallScripts();
-        log.info(actionScripts);
-    }
 }

@@ -14,6 +14,7 @@ class ClassPath {
                 W:\\neutron-framework\\neutron-view\\neutron-view-swt\\build\\libs\\neutron-view-swt-0.0.1.jar
                 W:\\neutron-framework\\neutron-view\\neutron-view-facade\\build\\libs\\neutron-view-facade-0.0.1.jar
                 W:\\neutron-framework\\neutron-common\\build\\libs\\neutron-common-0.0.1.jar
+                C:\Repositories\gradle\caches\modules-2\files-2.1\com.github.kwhat\jnativehook\2.2.2\183dd1fb8927b008761802bb402629d5749b15d0\jnativehook-2.2.2.jar
                 C:\\Repositories\\maven\\org\\springframework\\boot\\spring-boot-starter\\4.0.6\\spring-boot-starter-4.0.6.jar
                 C:\\Repositories\\maven\\org\\springframework\\boot\\spring-boot-starter-logging\\4.0.6\\spring-boot-starter-logging-4.0.6.jar
                 C:\\Repositories\\maven\\ch\\qos\\logback\\logback-classic\\1.5.32\\logback-classic-1.5.32.jar
@@ -40,7 +41,7 @@ class ClassPath {
                 C:\\Repositories\\maven\\org\\jspecify\\jspecify\\1.0.0\\jspecify-1.0.0.jar
                 C:\\Repositories\\gradle\\caches\\modules-2\\files-2.1\\com.alibaba.fastjson2\\fastjson2\\2.0.62\\9b96073a571470f389a8d2d9b26aded42aeb3239\\fastjson2-2.0.62.jar
                 C:\\Repositories\\gradle\\caches\\modules-2\\files-2.1\\org.eclipse.platform\\org.eclipse.swt.win32.win32.x86_64\\3.131.0\\72a6c9a74da4f6c9d5243b1c47d0d708c5212001\\org.eclipse.swt.win32.win32.x86_64-3.131.0.jar
-                C:\\Repositories\\gradle\\caches\\modules-2\\files-2.1\\org.eclipse.platform\\org.eclipse.swt\\3.131.0\\29dfdb4883a01db54230e934ca9147f8c2b5ac17\\org.eclipse.swt-3.131.0.jar""";
+                C:\\Repositories\\gradle\\caches\\modules-2\\files-2.1\\org.eclipse.platform\\org.eclipse.swt\\3.131.0\\29dfdb4883a01db54230e934ca9147f8c2b5ac17\\org.eclipse.swt-3.131.0.jar"""
         }
     }
 }
