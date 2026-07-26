@@ -45,7 +45,7 @@ public class SwtWindow implements IWebviewWindow, IWebviewWindowControl, IWebvie
         var bridge = new JavaBridgeFunction(browser, this, dispatcher);
         browser.addProgressListener(new SwtWindowProgressAdapter(this, dispatcher));
         this.load(option.getHome());
-        shell.addDisposeListener(e -> manager.unregister(uuid));
+        shell.addDisposeListener(_ -> manager.unregister(uuid));
         shell.open();
     }
 
@@ -57,7 +57,6 @@ public class SwtWindow implements IWebviewWindow, IWebviewWindowControl, IWebvie
         shell.setSize((int) option.getDimension().getWidth(), (int) option.getDimension().getHeight());
 
         if (option.getType() == WindowOption.WindowType.TITLELESS && option.isResizable()) {
-            new MoveBridgeFunction(browser);
             shell.addMouseMoveListener(System.out::println);
         }
 
@@ -120,7 +119,7 @@ public class SwtWindow implements IWebviewWindow, IWebviewWindowControl, IWebvie
 
     @Override
     public void setLocation(Point location) {
-        shell.setLocation((int) location.getX(), (int) location.getY());
+        display.asyncExec(() -> shell.setLocation((int) location.getX(), (int) location.getY()));
     }
 
     @Override

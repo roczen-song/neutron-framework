@@ -1,26 +1,18 @@
 const $dragable = document.getElementsByClassName('neutron-window-dragable') as HTMLCollectionOf<HTMLElement>
 
-const $dragableState = {
-    mouseDown: false,
-    x: 0, y: 0
+declare const neutron: {
+    window: {
+        moveStart(position: { x: number, y: number }): void
+    }
 }
 
-declare function $move(x: number, y: number): void
+function handleMoveStart(e: MouseEvent) {
+    neutron.window.moveStart({x: e.clientX, y: e.clientY})
+}
 
 for (let $element of $dragable) {
     $element.addEventListener('mousedown', e => {
-        $dragableState.mouseDown = true
-        $dragableState.x = e.clientX
-        $dragableState.y = e.clientY
-    })
-    $element.addEventListener('mouseup', _ => {
-        $dragableState.mouseDown = false
-    })
-    $element.addEventListener('mousemove', e => {
-        if (!$dragableState.mouseDown) return
-        const x = e.clientX - $dragableState.x
-        const y = e.clientY - $dragableState.y
-        $move(x, y)
+        handleMoveStart(e)
     })
 }
 

@@ -42,14 +42,21 @@ class NeutronJavascriptGenerator {
 
     fun generateScript(): String {
         val builder = StringBuilder()
+        builder.append("var neutronApi = {\n")
         val map = generate()
-        map.forEach { (alias, scripts) ->
-            builder.append("neutron.$alias = {\n")
+        map.keys.forEachIndexed { index, alias ->
+            val scripts = map[alias]!!
+            builder.append("\t$alias: {\n")
             scripts.forEach { script ->
-                builder.append("\t${script.replace("\n", "\n\t")},\n")
+                builder.append("\t\t${script.replace("\n", "\n\t\t")},\n")
             }
-            builder.append("}\n")
+            builder.append("\t}")
+            if (index != map.keys.size - 1)
+                builder.append(",")
+            builder.append("\n")
         }
+        builder.append("}\n")
+        builder.append("window.neutron = neutronApi\nexport default neutronApi")
         return builder.toString()
     }
 }

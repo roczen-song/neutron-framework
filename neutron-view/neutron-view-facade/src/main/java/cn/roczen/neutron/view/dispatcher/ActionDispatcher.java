@@ -1,9 +1,6 @@
 package cn.roczen.neutron.view.dispatcher;
 
-import cn.roczen.neutron.context.NeutronContext;
 import cn.roczen.neutron.manager.ActionManager;
-import cn.roczen.neutron.model.ModeType;
-import cn.roczen.neutron.tool.FileTool;
 import cn.roczen.neutron.tool.NeutronStringBuilder;
 import cn.roczen.neutron.tool.StringTool;
 import cn.roczen.neutron.tool.Timer;
@@ -15,7 +12,6 @@ import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.naming.directory.InvalidAttributesException;
-import java.io.File;
 import java.rmi.NoSuchObjectException;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -25,7 +21,6 @@ import java.util.function.Function;
 @Slf4j
 public class ActionDispatcher {
     protected ActionManager actionManager;
-    protected String actionScripts;
     protected Function<Class<?>, Object> findAutowired = _ -> null;
 
     public ActionDispatcher(ActionManager actionManager, Function<Class<?>, Object> findAutowired) {
@@ -71,31 +66,6 @@ public class ActionDispatcher {
         }
     }
 
-    public String getActionCallScripts() {
-        if (this.actionScripts == null) findActionScriptCache();
-        else return this.actionScripts;
-        var builder = new ActionScriptBuilder(actionManager.actions(), getContext(new FakeWebviewWindow(), new Request()), findAutowired);
-        this.actionScripts = builder.build();
-        cacheActionScripts(this.actionScripts);
-        return this.actionScripts;
-    }
-
-    protected void findActionScriptCache() {
-        if (NeutronContext.getMode() == ModeType.DEV) return;
-        File file = getActionScriptCacheFile();
-        if (!file.exists()) return;
-        this.actionScripts = FileTool.read(file);
-    }
-
-    protected void cacheActionScripts(String actionScripts) {
-        File file = getActionScriptCacheFile();
-        FileTool.write(file, actionScripts, false);
-    }
-
-    protected File getActionScriptCacheFile() {
-        File workDir = new File("").getAbsoluteFile();
-        return new File(workDir, "action-scripts.cache");
-    }
 
     protected Map<Class<?>, Object> getContext(Object... objects) {
         var context = new HashMap<Class<?>, Object>();
