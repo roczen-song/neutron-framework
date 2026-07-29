@@ -2,6 +2,8 @@ package cn.roczen.neutron.starter.listener;
 
 import cn.roczen.neutron.manager.ActionManager;
 import cn.roczen.neutron.starter.initializing.ActionInitializing;
+import cn.roczen.neutron.view.listener.event.NeutronStartedEvent;
+import cn.roczen.neutron.view.manager.NeutronListenerManager;
 import org.jspecify.annotations.NonNull;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
@@ -23,5 +25,6 @@ public class ApplicationStartListener implements ApplicationRunner {
     public void run(@NonNull ApplicationArguments args) {
         var actionInitializing = new ActionInitializing(actionManager, context);
         actionInitializing.registerActionHandles();
+        NeutronListenerManager.publish(new NeutronStartedEvent());
     }
 }

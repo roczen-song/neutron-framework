@@ -12,6 +12,9 @@ public class WindowAction {
     public void moveStart(IWebviewWindowControl window, Point point) {
         moveService.moveStart(window,point);
     }
+    public void resizeStart(IWebviewWindowControl window, Point point) {
+        moveService.resizeStart(window,point);
+    }
 
     public void minimize(IWebviewWindowControl control) {
         control.minimize();

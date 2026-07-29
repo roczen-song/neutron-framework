@@ -33,7 +33,7 @@ class NeutronTypescriptGenerator {
     fun generateBasic(): List<String> {
         val result = mutableListOf<String>()
         result.add($$"declare function $bridge(data: string): Promise<string>")
-        result.add($$"export interface Neutron {\n\t$action: <T>(action: string, method: string, ...args: object[]) => Promise<Response<T>>\n}")
+        result.add($$"export interface Neutron {\n\tdebug?: boolean\n\t$action: <T>(action: string, method: string, ...args: object[]) => Promise<Response<T>>\n}")
         result.add("export interface ResponseInfo {\n\ttime: number\n}")
         result.add("export interface Response<T> {\n\tuuid: string\n\tinfo: ResponseInfo\n\tpayload: T\n}")
         result.add("const R4 = () => {\n\treturn (((1 + Math.random()) * 0x10000) | 0).toString(16).substring(1)\n}")

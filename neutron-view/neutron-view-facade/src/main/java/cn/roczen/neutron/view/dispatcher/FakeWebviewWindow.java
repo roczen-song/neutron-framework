@@ -11,6 +11,11 @@ public class FakeWebviewWindow implements IWebviewWindow {
     }
 
     @Override
+    public String name() {
+        return "";
+    }
+
+    @Override
     public void load(String url) {
 
     }

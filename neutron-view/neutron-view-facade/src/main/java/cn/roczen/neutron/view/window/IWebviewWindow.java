@@ -9,6 +9,8 @@ public interface IWebviewWindow {
 
     String uuid();
 
+    String name();
+
     void load(String url);
 
     void execute(String script);
