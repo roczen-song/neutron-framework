@@ -41,3 +41,12 @@ bin/
 ### Mac OS ###
 .DS_Store
 /.idea/
+**/neutron/*.js
+**/neutron/*.ts
+**/yarn.lock
+**/pnpm-lock.yaml
+/neutron-home/node_modules/**
+/neutron-home/*.ts
+/neutron-home/*.js
+/neutron-home/*.map
+**/*.cache

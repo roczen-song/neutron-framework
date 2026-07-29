@@ -22,3 +22,5 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+**/renderer/src/neutron/*
+/src/neutron/neutron-api.d.ts
