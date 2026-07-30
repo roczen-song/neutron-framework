@@ -16,13 +16,13 @@ public interface IWebviewWindow {
     void load(String url);
 
     void execute(String script);
-
+    @SuppressWarnings("unused")
     void show();
-
+    @SuppressWarnings("unused")
     void send(String s);
-
+    @SuppressWarnings("unused")
     Margin getMargin();
-
+    @SuppressWarnings("unused")
     Point getLocation();
 
     void dispose();

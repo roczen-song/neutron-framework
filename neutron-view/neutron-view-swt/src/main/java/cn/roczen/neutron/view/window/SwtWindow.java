@@ -63,7 +63,7 @@ public class SwtWindow implements IWebviewWindow, IWebviewWindowControl, IWebvie
         browser.pack();
         layout = new FillLayout();
         setShellStyle();
-        var bridge = new JavaBridgeFunction(browser, this, dispatcher);
+        new JavaBridgeFunction(browser, this, dispatcher);
         browser.addProgressListener(new SwtWindowProgressAdapter(this, dispatcher));
         this.load(option.getHome());
         shell.addDisposeListener(_ -> manager.unregister(uuid));
