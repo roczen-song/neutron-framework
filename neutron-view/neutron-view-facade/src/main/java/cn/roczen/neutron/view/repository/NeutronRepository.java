@@ -35,19 +35,20 @@ public class NeutronRepository {
     public void save() {
         File file = new File(REPOSITORY_PATH);
         if (!file.exists() && !file.getParentFile().exists()) {
-           var makeStatus = file.getParentFile().mkdirs();
-           if (!makeStatus) {
-               log.error("NeutronRepository Save : Make Directory Error");
-               return;
-           }
+            var makeStatus = file.getParentFile().mkdirs();
+            if (!makeStatus) {
+                log.error("NeutronRepository Save : Make Directory Error");
+                return;
+            }
         }
         try {
             FileTool.write(file, mapper.writeValueAsString(map), false);
+            log.info("NeutronRepository Saved");
         } catch (Exception e) {
-            log.error("save error", e);
+            log.error("NeutronRepository Save Error", e);
         }
-        log.info("save");
     }
+
     @SuppressWarnings("unchecked")
     public void load() {
         File file = new File(REPOSITORY_PATH);
@@ -56,12 +57,12 @@ public class NeutronRepository {
         }
         String content = FileTool.read(file);
         try {
-           var m = new ConcurrentHashMap<String, Object>(mapper.readValue(content, Map.class));
-           map.clear();
-           map.putAll(m);
+            var m = new ConcurrentHashMap<String, Object>(mapper.readValue(content, Map.class));
+            map.clear();
+            map.putAll(m);
+            log.info("NeutronRepository Loaded");
         } catch (Exception e) {
-            log.error("load error", e);
+            log.error("NeutronRepository Load Error", e);
         }
-        log.info("load");
     }
 }
