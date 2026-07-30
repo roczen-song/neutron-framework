@@ -20,11 +20,13 @@ public class TaskTool {
         });
     }
 
+    @SuppressWarnings("UnusedReturnValue")
     public static Process kill(String pid) {
         if (StringTool.isEmpty(pid)) return null;
         return execute("taskkill /F /PID " + pid);
     }
 
+    @SuppressWarnings("unused")
     public static <T> void once(Consumer<T> consumer, T context, long time) {
         try (ScheduledExecutorService service = Executors.newSingleThreadScheduledExecutor()) {
             Runnable runnable = () -> consumer.accept(context);
@@ -99,18 +101,4 @@ public class TaskTool {
         }
     }
 
-    public static void test() {
-        ProcessBuilder processBuilder = new ProcessBuilder("cmd", "/c", "ipconfig", "/all");
-        try {
-            Process process = processBuilder.start();
-            try (var reader = process.inputReader()) {
-                String line;
-                while ((line = reader.readLine()) != null) {
-                    System.out.println(line);
-                }
-            }
-        } catch (IOException e) {
-            log.info(e.getMessage());
-        }
-    }
 }

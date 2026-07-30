@@ -5,13 +5,13 @@ import cn.roczen.neutron.context.NeutronContext;
 import cn.roczen.neutron.model.ModeType;
 import cn.roczen.neutron.plugin.dev.node.context.NeutronDevelopNodeContext;
 import cn.roczen.neutron.plugin.dev.node.executor.CommandExecutor;
+import cn.roczen.neutron.plugin.dev.node.logger.NeutronDevelopNodeLogger;
 import cn.roczen.neutron.plugin.dev.node.logger.NeutronTerminalLogger;
 import cn.roczen.neutron.plugin.dev.node.properties.NeutronDevNodeAutoProperties;
 import cn.roczen.neutron.starter.properties.NeutronAutoProperties;
 import cn.roczen.neutron.tool.StringTool;
 import cn.roczen.neutron.tool.Template;
 import lombok.SneakyThrows;
-import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.context.event.ApplicationStartedEvent;
@@ -24,8 +24,12 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
-@Slf4j
 public class NeutronDevelopNodeWindowBeforeCreateListener {
+    protected final Logger log;
+
+    {
+        log = LoggerFactory.getLogger(NeutronDevelopNodeLogger.class);
+    }
 
     protected final NeutronDevNodeAutoProperties properties;
     protected final NeutronAutoProperties neutronAutoProperties;
@@ -43,7 +47,7 @@ public class NeutronDevelopNodeWindowBeforeCreateListener {
     }
 
     @EventListener
-    public void onApplicationEvent(ApplicationStartedEvent event) {
+    public void onApplicationEvent(@SuppressWarnings("unused") ApplicationStartedEvent _event) {
         if (NeutronContext.getMode() != ModeType.DEV) return;
         if (StringTool.isEmpty(properties.getPath()))
             throw new IllegalArgumentException("neutron.develop.node.path cannot be null, check in application.properties/yml");
@@ -77,7 +81,7 @@ public class NeutronDevelopNodeWindowBeforeCreateListener {
 
 
     private void verifyPackage() {
-        var result = root.listFiles((dir, name) -> "package.json".equals(name));
+        var result = root.listFiles((_, name) -> "package.json".equals(name));
         if (result == null || result.length == 0)
             throw new IllegalArgumentException(String.format("Notfound package.json in %s", root.getPath()));
     }
