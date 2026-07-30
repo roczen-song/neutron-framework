@@ -17,6 +17,7 @@ public class NeutronListenerManager {
         instance.register(NeutronTerminatingEvent.class, new NeutronTerminatingListener());
         instance.register(NeutronWindowMovedEvent.class, new NeutronWindowMovedListener());
         instance.register(NeutronWindowResizedEvent.class, new NeutronWindowResizedListener());
+        instance.register(NeutronWebviewReadyEvent.class,new NeutronWebviewReadyListener());
     }
 
     public void register(Class<? extends INeutronEvent> eventClass, INeutronListener<? extends INeutronEvent> listener) {

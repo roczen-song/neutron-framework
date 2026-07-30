@@ -1,7 +1,5 @@
 package cn.roczen.neutron.view.window;
 
-import cn.roczen.neutron.tool.FileTool;
-import cn.roczen.neutron.tool.NeutronStringBuilder;
 import cn.roczen.neutron.view.dispatcher.ActionDispatcher;
 import cn.roczen.neutron.view.listener.event.NeutronWindowMovedEvent;
 import cn.roczen.neutron.view.listener.event.NeutronWindowResizedEvent;
@@ -95,16 +93,6 @@ public class SwtWindow implements IWebviewWindow, IWebviewWindowControl, IWebvie
         };
     }
 
-    protected void loadScriptFile(String path) {
-        var script = FileTool.read(path);
-        loadScript(script);
-    }
-
-    protected void loadScript(String script) {
-        var builder = new NeutronStringBuilder();
-        builder.append("var script = document.createElement('script');").newline().append("script.type='text/javascript';").newline().append("script.innerHTML=").quotes(NeutronStringBuilder.QuoteLevel.BACK, script).newline().append("document.head.appendChild(script);");
-        execute(builder.toString());
-    }
 
     @Override
     public String uuid() {
