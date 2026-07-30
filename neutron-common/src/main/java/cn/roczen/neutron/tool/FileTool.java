@@ -2,6 +2,7 @@ package cn.roczen.neutron.tool;
 
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.core.io.ClassPathResource;
 
 import java.io.*;
 import java.util.Arrays;
@@ -11,11 +12,13 @@ import java.util.Objects;
 public class FileTool {
 
     @SneakyThrows
+    @SuppressWarnings("unused")
     public static void copy(File source, File target) {
         var content = read(new FileInputStream(source));
         write(target, content);
     }
 
+    @SuppressWarnings("unused")
     public static void write(String path, String content) {
         write(new File(path), content, false);
     }
@@ -67,12 +70,14 @@ public class FileTool {
 
     }
 
-//    static String readClassPathFile(String path) {
-//        var resource = new ClassPathResource(path);
-//        try (var input = resource.getInputStream()) {
-//            return read(input);
-//        }
-//    }
+    @SneakyThrows
+    @SuppressWarnings("unused")
+    public static String readClassPathFile(String path) {
+        var resource = new ClassPathResource(path);
+        try (var input = resource.getInputStream()) {
+            return read(input);
+        }
+    }
 
     public static String read(String path) {
         return read(new File(path));
@@ -96,6 +101,7 @@ public class FileTool {
     }
 
 
+    @SuppressWarnings("unused")
     public static boolean exist(File file, String... paths) {
         if (file == null || !file.exists()) return false;
         return new File(file.getPath() + Template.DELIMITER + StringTool.join(Template.DELIMITER, paths))
@@ -103,6 +109,7 @@ public class FileTool {
     }
 
     @SneakyThrows
+    @SuppressWarnings("unused")
     public static void copyFromJar(File file, File target) {
         if (!file.exists()) return;
         if (!target.exists()) {

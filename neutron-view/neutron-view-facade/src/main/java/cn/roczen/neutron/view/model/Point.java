@@ -27,14 +27,4 @@ public class Point {
         return new Point(0.5, 0.5, dimension);
     }
 
-//
-//    public int getXInt(Dimension dimension) {
-//        var screenProvider = ServiceTool.getService(ScreenProvider.class);
-//        return (int) ((x > 0 && x < 1) ? (screenProvider.getWidth() - dimension.getWidth()) * x : x);
-//    }
-//
-//    public int getYInt(Dimension dimension) {
-//        var screenProvider = ServiceTool.getService(ScreenProvider.class);
-//        return (int) ((y > 0 && y < 1) ? (screenProvider.getHeight() - dimension.getHeight()) * y : y);
-//    }
 }

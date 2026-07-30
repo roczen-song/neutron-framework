@@ -15,10 +15,10 @@ import java.util.concurrent.ConcurrentHashMap;
 
 @Slf4j
 public class SwtWindowManager implements IWindowManager {
-    protected Map<String, SwtWindow> windows = new ConcurrentHashMap<>();
+    protected final Map<String, SwtWindow> windows = new ConcurrentHashMap<>();
     @Getter
     protected final Display display;
-    protected ActionDispatcher dispatcher;
+    protected final ActionDispatcher dispatcher;
 
     public SwtWindowManager(ActionDispatcher dispatcher) {
         this.dispatcher = dispatcher;

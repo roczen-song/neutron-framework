@@ -10,7 +10,7 @@ import java.util.Map;
 
 public class NeutronListenerManager {
     protected static final NeutronListenerManager instance = new NeutronListenerManager();
-    protected Map<Class<? extends INeutronEvent>, List<INeutronListener<? extends INeutronEvent>>> map = new HashMap<>();
+    protected final Map<Class<? extends INeutronEvent>, List<INeutronListener<? extends INeutronEvent>>> map = new HashMap<>();
 
     static {
         instance.register(NeutronStartedEvent.class, new NeutronStartedListener());

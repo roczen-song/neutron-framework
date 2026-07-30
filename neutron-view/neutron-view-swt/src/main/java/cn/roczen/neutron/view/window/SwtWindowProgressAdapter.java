@@ -7,8 +7,8 @@ import org.eclipse.swt.browser.ProgressAdapter;
 import org.eclipse.swt.browser.ProgressEvent;
 
 public class SwtWindowProgressAdapter extends ProgressAdapter {
-    protected SwtWindow window;
-    protected ActionDispatcher dispatcher;
+    protected final SwtWindow window;
+    protected final ActionDispatcher dispatcher;
 
     public SwtWindowProgressAdapter(SwtWindow window, ActionDispatcher dispatcher) {
         this.window = window;

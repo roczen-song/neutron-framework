@@ -6,8 +6,9 @@ import cn.roczen.neutron.view.service.WindowMoveService;
 import cn.roczen.neutron.view.window.IWebviewWindowControl;
 
 @Action("window")
+@SuppressWarnings("unused")
 public class WindowAction {
-    protected WindowMoveService moveService = new WindowMoveService();
+    protected final WindowMoveService moveService = new WindowMoveService();
 
     public void moveStart(IWebviewWindowControl window, Point point) {
         moveService.moveStart(window,point);

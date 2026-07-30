@@ -5,8 +5,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 
 public class Template {
-    public static String DELIMITER = "/";
-    public static String NEWLINE_CHARACTER = "\n";
+    public final static String DELIMITER = "/";
 
 
     public static String join(Collection<?> collection) {

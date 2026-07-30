@@ -20,8 +20,8 @@ import java.util.function.Function;
 
 @Slf4j
 public class ActionDispatcher {
-    protected ActionManager actionManager;
-    protected Function<Class<?>, Object> findAutowired = _ -> null;
+    protected final ActionManager actionManager;
+    protected final Function<Class<?>, Object> findAutowired;
 
     public ActionDispatcher(ActionManager actionManager, Function<Class<?>, Object> findAutowired) {
         this.actionManager = actionManager;
@@ -30,6 +30,7 @@ public class ActionDispatcher {
 
     public ActionDispatcher(ActionManager actionManager) {
         this.actionManager = actionManager;
+        this.findAutowired = _ -> null;
     }
 
     @SneakyThrows

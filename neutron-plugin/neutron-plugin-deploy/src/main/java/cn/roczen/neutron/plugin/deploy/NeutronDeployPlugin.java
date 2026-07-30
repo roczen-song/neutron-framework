@@ -4,13 +4,17 @@ import lombok.SneakyThrows;
 import org.gradle.api.GradleException;
 import org.gradle.api.Plugin;
 import org.gradle.api.Project;
+import org.gradle.api.UnknownDomainObjectException;
 
+@SuppressWarnings("unused")
 public class NeutronDeployPlugin implements Plugin<Project> {
     @Override
     @SneakyThrows
     public void apply(Project project) {
-        var rootE = project.getExtensions().getByName("neutron");
-        if (rootE == null) {
+        Object rootE;
+        try {
+            rootE= project.getExtensions().getByName("neutron");
+        } catch (UnknownDomainObjectException e) {
             throw new GradleException("请先应用 cn.roczen.neutron.plugin.gradle 插件");
         }
         var ext = rootE.getClass().getMethod("getDeploy").invoke(rootE);
@@ -26,7 +30,7 @@ public class NeutronDeployPlugin implements Plugin<Project> {
         );
         extension.getEnabled().convention(true);
 
-        project.afterEvaluate(p -> {
+        project.afterEvaluate(_ -> {
             if (extension.getEnabled().get()) {
                 new NeutronDeployTaskCreator(project, extension).createTasks();
             }

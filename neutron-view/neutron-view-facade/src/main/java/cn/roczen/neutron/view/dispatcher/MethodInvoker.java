@@ -37,7 +37,7 @@ public class MethodInvoker {
         var identifier = getIdentifier();
         this.handle = CacheTool.computeIfAbsent("MethodInvoker.MethodHandle", identifier, _ -> createHandle());
     }
-
+    @SuppressWarnings("unchecked")
     protected Object[] parseArgs(Method method, Object[] args) {
         Class<?>[] paramRawTypes = method.getParameterTypes();
         Type[] paramGenericTypes = method.getGenericParameterTypes();
@@ -68,7 +68,7 @@ public class MethodInvoker {
                     javaType = typeFactory.constructType(genericType);
                 } else {
                     javaType = typeFactory.constructCollectionType(
-                            (Class<? extends Collection>) rawCls, Object.class
+                            (Class<? extends Collection<Object>>) rawCls, Object.class
                     );
                 }
                 targetArgs[i] = mapper.convertValue(source, javaType);
@@ -81,7 +81,7 @@ public class MethodInvoker {
                     javaType = typeFactory.constructType(genericType);
                 } else {
                     javaType = typeFactory.constructMapType(
-                            (Class<? extends Map>) rawCls, Object.class, Object.class
+                            (Class<? extends Map<Object, Object>>) rawCls, Object.class, Object.class
                     );
                 }
                 targetArgs[i] = mapper.convertValue(source, javaType);

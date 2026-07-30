@@ -29,8 +29,8 @@ import java.util.UUID;
 
 
 public class SwtWindow implements IWebviewWindow, IWebviewWindowControl, IWebviewWindowOperation {
-    protected Display display;
-    protected String uuid = UUID.randomUUID().toString();
+    protected final Display display;
+    protected final String uuid = UUID.randomUUID().toString();
     protected final WindowOption option;
     @Getter
     protected final Shell shell;

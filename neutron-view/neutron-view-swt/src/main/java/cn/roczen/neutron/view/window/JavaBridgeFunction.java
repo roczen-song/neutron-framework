@@ -5,20 +5,17 @@ import cn.roczen.neutron.view.dispatcher.ActionDispatcher;
 import cn.roczen.neutron.view.model.Request;
 import org.eclipse.swt.browser.Browser;
 import org.eclipse.swt.browser.BrowserFunction;
-import org.eclipse.swt.widgets.Shell;
 import tools.jackson.databind.ObjectMapper;
 
 public class JavaBridgeFunction extends BrowserFunction {
-    private final Shell shell;
-    protected ActionDispatcher dispatcher;
-    protected IWebviewWindow window;
+    protected final ActionDispatcher dispatcher;
+    protected final IWebviewWindow window;
     protected final ObjectMapper mapper;
 
     public JavaBridgeFunction(Browser browser, IWebviewWindow window, ActionDispatcher dispatcher) {
         super(browser, "$bridge");
         this.dispatcher = dispatcher;
         this.window = window;
-        this.shell = browser.getShell();
         this.mapper = new ObjectMapper();
     }
 

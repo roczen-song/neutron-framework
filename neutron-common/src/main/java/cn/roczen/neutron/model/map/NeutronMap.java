@@ -9,9 +9,10 @@ import java.util.Map;
 import java.util.Set;
 
 
+@SuppressWarnings("unused")
 public class NeutronMap<K, V> implements Map<K, V> {
 
-    protected HashMap<K, V> map = new HashMap<>();
+    protected final HashMap<K, V> map = new HashMap<>();
 
     public NeutronMap<K, V> append(K key, V value) {
         this.put(key, value);

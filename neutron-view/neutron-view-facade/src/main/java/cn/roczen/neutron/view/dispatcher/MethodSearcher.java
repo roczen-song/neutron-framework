@@ -8,10 +8,10 @@ import java.util.Optional;
 import java.util.function.Function;
 
 public class MethodSearcher {
-    protected Object target;
-    protected String name;
-    protected Object[] args;
-    protected Map<Class<?>, Object> context;
+    protected final Object target;
+    protected final String name;
+    protected final Object[] args;
+    protected final Map<Class<?>, Object> context;
     protected final Function<Class<?>, Object> findAutowired;
 
     public MethodSearcher(Object target, Request request, Map<Class<?>, Object> context, Function<Class<?>, Object> findAutowired) {

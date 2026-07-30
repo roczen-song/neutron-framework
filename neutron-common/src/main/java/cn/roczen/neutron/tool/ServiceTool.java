@@ -3,10 +3,10 @@ package cn.roczen.neutron.tool;
 import java.util.*;
 
 public class ServiceTool {
-    protected static Map<Class<?>, Collection<?>> caches = new HashMap<>();
-    protected static Map<Class<?>, Object> cache = new HashMap<>();
+    protected final static Map<Class<?>, Collection<?>> caches = new HashMap<>();
+    protected final static Map<Class<?>, Object> cache = new HashMap<>();
 
-    @SuppressWarnings("unchecked")
+    @SuppressWarnings({"unused", "unchecked"})
     public static <T> Collection<T> getServices(Class<T> clazz) {
         if (caches.containsKey(clazz)) {
             return (Collection<T>) caches.get(clazz);

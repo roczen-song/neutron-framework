@@ -7,7 +7,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 public class ActionManager implements IActionManager {
-    protected Map<String, Object> actions = new LinkedHashMap<>();
+    protected final Map<String, Object> actions = new LinkedHashMap<>();
 
 
     @Override

@@ -8,8 +8,8 @@ import javax.inject.Inject;
 import java.util.ArrayList;
 
 public class NeutronGenerateExtension {
-    protected Property<String> path;
-    protected ListProperty<String> scanSkipJars;
+    protected final Property<String> path;
+    protected final ListProperty<String> scanSkipJars;
     @Inject
     public NeutronGenerateExtension(ObjectFactory objectFactory) {
         this.path = objectFactory.property(String.class).convention("/renderer/src/neutron");

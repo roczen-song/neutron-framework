@@ -11,9 +11,9 @@ import java.util.concurrent.ConcurrentHashMap;
 
 @Slf4j
 public class NeutronRepository {
-    protected Map<String, Object> map = new ConcurrentHashMap<>();
+    protected final Map<String, Object> map = new ConcurrentHashMap<>();
     protected static final String REPOSITORY_PATH = System.getProperty("user.home") + "/.neutron/neutron.repository.json";
-    protected ObjectMapper mapper = new ObjectMapper();
+    protected final ObjectMapper mapper = new ObjectMapper();
 
     private NeutronRepository() {
     }
@@ -35,7 +35,11 @@ public class NeutronRepository {
     public void save() {
         File file = new File(REPOSITORY_PATH);
         if (!file.exists() && !file.getParentFile().exists()) {
-            file.getParentFile().mkdirs();
+           var makeStatus = file.getParentFile().mkdirs();
+           if (!makeStatus) {
+               log.error("NeutronRepository Save : Make Directory Error");
+               return;
+           }
         }
         try {
             FileTool.write(file, mapper.writeValueAsString(map), false);
@@ -44,7 +48,7 @@ public class NeutronRepository {
         }
         log.info("save");
     }
-
+    @SuppressWarnings("unchecked")
     public void load() {
         File file = new File(REPOSITORY_PATH);
         if (!file.exists()) {
@@ -52,7 +56,9 @@ public class NeutronRepository {
         }
         String content = FileTool.read(file);
         try {
-            map = new ConcurrentHashMap<String, Object>(mapper.readValue(content, Map.class));
+           var m = new ConcurrentHashMap<String, Object>(mapper.readValue(content, Map.class));
+           map.clear();
+           map.putAll(m);
         } catch (Exception e) {
             log.error("load error", e);
         }

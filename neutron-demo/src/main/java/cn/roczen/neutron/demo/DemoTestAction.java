@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 
 @Action("demo")
+@SuppressWarnings("unused")
 public class DemoTestAction {
 
     public Status testEnum() {
@@ -30,10 +31,11 @@ public class DemoTestAction {
     public long testLong() {
         return 1L;
     }
-
+    @SuppressWarnings("emptyMethod")
     public void testModel(TestModel model) {
     }
 
+    @SuppressWarnings("emptyMethod")
     public void testModelArray(TestModel[] model) {
     }
 

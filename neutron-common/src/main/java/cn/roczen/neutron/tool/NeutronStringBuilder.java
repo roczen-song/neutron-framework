@@ -4,15 +4,16 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
 
+@SuppressWarnings("unused")
 public class NeutronStringBuilder {
-    public static String DELIMITER = "/";
-    public static String NEWLINE_CHARACTER = "\n";
-    public static String SPACE = " ";
-    public static String COLON = ":";
-    public static String SEMICOLON = ";";
-    public static List<String> QUOTES = List.of("'", "\"", "`");
-    public static List<List<String>> BRACKETS = List.of(List.of("(", ")"), List.of("[", "]"), List.of("{", "}"), List.of("<", ">"));
-    protected StringBuilder builder;
+    public final static String DELIMITER = "/";
+    public final static String NEWLINE_CHARACTER = "\n";
+    public final static String SPACE = " ";
+    public final static String COLON = ":";
+    public final static String SEMICOLON = ";";
+    public final static List<String> QUOTES = List.of("'", "\"", "`");
+    public final static List<List<String>> BRACKETS = List.of(List.of("(", ")"), List.of("[", "]"), List.of("{", "}"), List.of("<", ">"));
+    protected final StringBuilder builder;
 
     public enum BracketLevel {
         SMALL(0), MEDIUM(1), LARGE(2), EXTRA(3);
@@ -92,6 +93,7 @@ public class NeutronStringBuilder {
         return this;
     }
 
+    @SuppressWarnings("UnusedReturnValue")
     public NeutronStringBuilder brackets(BracketLevel level, String content) {
         this.builder.append(BRACKETS.get(level.index).getFirst());
         this.builder.append(content);
@@ -124,10 +126,11 @@ public class NeutronStringBuilder {
     }
 
     public NeutronStringBuilder newline(int count) {
-        this.builder.repeat(Objects.requireNonNull(String.valueOf(NEWLINE_CHARACTER)), Math.max(0, count));
+        this.builder.repeat(Objects.requireNonNull(NEWLINE_CHARACTER), Math.max(0, count));
         return this;
     }
 
+    @SuppressWarnings("UnusedReturnValue")
     public NeutronStringBuilder space(String... content) {
         for (int i = 0; i < content.length; i++) {
             this.append(content[i]);
