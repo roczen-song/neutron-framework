@@ -1,9 +1,9 @@
-package cn.roczen.neutron.view.dispatcher;
+package cn.roczen.neutron.view.window;
 
 import cn.roczen.neutron.view.model.Margin;
 import cn.roczen.neutron.view.model.Point;
-import cn.roczen.neutron.view.window.IWebviewWindow;
 
+@SuppressWarnings("unused")
 public class FakeWebviewWindow implements IWebviewWindow {
     @Override
     public String uuid() {

@@ -1,15 +1,18 @@
 package cn.roczen.neutron.tool;
 
+import jakarta.annotation.Nullable;
+import org.jspecify.annotations.NonNull;
+
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 
 public class CacheTool {
     private static final ConcurrentHashMap<Object, ConcurrentHashMap<Object, Object>> cache = new ConcurrentHashMap<>();
 
-    public static <K, V> V computeIfAbsent(Object subject, K key, Function<K, V> mappingFunction) {
-        ConcurrentHashMap<Object, Object> rawMap = cache.computeIfAbsent(subject, _ -> new ConcurrentHashMap<>());
-        @SuppressWarnings("unchecked")
-        ConcurrentHashMap<K, V> map = (ConcurrentHashMap<K, V>) rawMap;
-        return map.computeIfAbsent(key, mappingFunction);
+    @SuppressWarnings("unchecked")
+    public static <K, V> V computeIfAbsent(@Nullable Object subject, @NonNull K key, @NonNull Function<K, V> mappingFunction) {
+        var s = subject == null ? "" : subject.toString();
+        ConcurrentHashMap<K, V> subMap = (ConcurrentHashMap<K, V>) cache.computeIfAbsent(s, _ -> new ConcurrentHashMap<>());
+        return subMap.computeIfAbsent(key, mappingFunction);
     }
 }

@@ -1,7 +1,7 @@
 package cn.roczen.neutron.view.window;
 
 import cn.roczen.neutron.view.dispatcher.ActionDispatcher;
-import cn.roczen.neutron.view.listener.event.NeutronWebviewReadyEvent;
+import cn.roczen.neutron.view.event.NeutronWebviewReadyEvent;
 import cn.roczen.neutron.view.manager.NeutronListenerManager;
 import org.eclipse.swt.browser.ProgressAdapter;
 import org.eclipse.swt.browser.ProgressEvent;

@@ -1,4 +1,4 @@
-package cn.roczen.neutron.view.listener.event;
+package cn.roczen.neutron.view.event;
 
 import cn.roczen.neutron.view.model.Point;
 import cn.roczen.neutron.view.window.IWebviewWindow;

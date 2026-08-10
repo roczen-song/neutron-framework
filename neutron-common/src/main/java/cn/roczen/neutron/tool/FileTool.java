@@ -5,6 +5,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.io.ClassPathResource;
 
 import java.io.*;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.util.Arrays;
 import java.util.Objects;
 
@@ -47,6 +49,17 @@ public class FileTool {
             var res = file.delete();
             if (!res) log.info("File Delete Failed : {}", file.getPath());
         }
+    }
+
+    @SneakyThrows
+    public static void saveWrite(File file, String content, boolean append) {
+        File tmpFile = new File(file.getAbsolutePath() + ".tmp");
+        var contentString = content;
+        if (append && file.exists()) {
+            contentString = read(file) + contentString;
+        }
+        write(tmpFile, contentString, append);
+        Files.move(tmpFile.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING);
     }
 
     @SneakyThrows

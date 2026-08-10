@@ -1,6 +1,6 @@
 package cn.roczen.neutron.view.listener;
 
-import cn.roczen.neutron.view.listener.event.NeutronWebviewReadyEvent;
+import cn.roczen.neutron.view.event.NeutronWebviewReadyEvent;
 import cn.roczen.neutron.view.option.WindowOption;
 
 public class NeutronWebviewReadyListener implements INeutronListener<NeutronWebviewReadyEvent>{

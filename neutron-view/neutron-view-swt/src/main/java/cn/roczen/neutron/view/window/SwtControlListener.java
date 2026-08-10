@@ -1,7 +1,7 @@
 package cn.roczen.neutron.view.window;
 
-import cn.roczen.neutron.view.listener.event.NeutronWindowMovedEvent;
-import cn.roczen.neutron.view.listener.event.NeutronWindowResizedEvent;
+import cn.roczen.neutron.view.event.NeutronWindowMovedEvent;
+import cn.roczen.neutron.view.event.NeutronWindowResizedEvent;
 import cn.roczen.neutron.view.manager.NeutronListenerManager;
 import cn.roczen.neutron.view.model.Dimension;
 import cn.roczen.neutron.view.model.Point;
@@ -19,7 +19,6 @@ public class SwtControlListener implements ControlListener {
 
     @Override
     public void controlMoved(ControlEvent e) {
-
         var l = shell.getLocation();
         location = new Point(l.x, l.y);
         NeutronListenerManager.publish(new NeutronWindowMovedEvent(window, location));

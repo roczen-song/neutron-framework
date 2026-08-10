@@ -11,7 +11,6 @@ import cn.roczen.neutron.view.window.IWebviewWindow;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.naming.directory.InvalidAttributesException;
 import java.rmi.NoSuchObjectException;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -39,26 +38,25 @@ public class ActionDispatcher {
             var timer = new Timer();
             Object action = actionManager.get(request.getAction());
             var context = getContext(window, request);
-            var invoker = new MethodSearcher(action, request, context, findAutowired).search();
-            if (invoker.isEmpty()) {
+            var invoker = new MethodSearcher(action, request, context, findAutowired).search().orElseThrow(() -> {
                 var builder = new NeutronStringBuilder();
                 builder.append("Method Not Found ", request.getAction(), ".", request.getMethod());
                 builder.brackets(NeutronStringBuilder.BracketLevel.SMALL,
                         StringTool.join(Arrays.stream(request.getArgs()).map(it -> it.getClass().getSimpleName()))
                 );
-                throw new NoSuchObjectException(builder.toString());
-            }
+                return new NoSuchObjectException(builder.toString());
+            });
             Object result;
             try {
-                result = invoker.get().invoke();
-            } catch (Exception e) {
+                result = invoker.invoke();
+            } catch (Throwable e) {
                 var builder = new NeutronStringBuilder();
                 builder.append("Execute Failed ").append(request.getAction()).append(".").append(request.getMethod());
                 builder.brackets(NeutronStringBuilder.BracketLevel.SMALL,
                         StringTool.join(Arrays.stream(request.getArgs()).map(it -> it == null ? "null" : it.getClass().getSimpleName()))
                 );
                 builder.append(": ").append(e.getMessage());
-                throw new InvalidAttributesException(builder.toString());
+                throw new RuntimeException(builder.toString(), e);
             }
             return Response.builder().uuid(request.getUuid()).payload(result).info("time", timer.stop()).build();
         } catch (Throwable e) {
@@ -72,18 +70,16 @@ public class ActionDispatcher {
         var context = new HashMap<Class<?>, Object>();
         for (var autowired : AutowiredType.values()) {
             Object object = findAutowired(objects, autowired.getSupport());
-            if (object != null) {
-                context.put(autowired.getClazz(), object);
-            }
+            if (object == null) continue;
+            context.put(autowired.getClazz(), object);
         }
         return context;
     }
 
     protected Object findAutowired(Object[] objects, Class<?> clazz) {
         for (var object : objects) {
-            if (object == null) continue;
-            if (clazz.isInstance(object))
-                return object;
+            if (!clazz.isInstance(object)) continue;
+            return object;
         }
         return null;
     }

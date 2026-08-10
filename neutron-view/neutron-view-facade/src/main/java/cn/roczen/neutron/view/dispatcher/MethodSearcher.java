@@ -3,8 +3,8 @@ package cn.roczen.neutron.view.dispatcher;
 import cn.roczen.neutron.view.model.Request;
 
 import java.lang.reflect.Method;
-import java.util.Map;
-import java.util.Optional;
+import java.lang.reflect.Parameter;
+import java.util.*;
 import java.util.function.Function;
 
 public class MethodSearcher {
@@ -15,53 +15,87 @@ public class MethodSearcher {
     protected final Function<Class<?>, Object> findAutowired;
 
     public MethodSearcher(Object target, Request request, Map<Class<?>, Object> context, Function<Class<?>, Object> findAutowired) {
-        this.args = request.getArgs();
-        this.name = request.getMethod();
         this.target = target;
+        this.name = request.getMethod();
+        this.args = Optional.ofNullable(request.getArgs()).map(Object[]::clone).orElse(new Object[0]);
         this.context = context;
         this.findAutowired = findAutowired;
     }
 
-
     public Optional<MethodInvoker> search() {
-        var targetClass = getTargetClass();
-        var methods = targetClass.getDeclaredMethods();
-        for (var method : methods) {
-            if (!match(method)) continue;
-            Object[] parameters = getParameters(method);
-            var info = new MethodInvoker(target, method, parameters);
-            return Optional.of(info);
+        Class<?> targetClass = getTargetClass();
+        Method[] methods = targetClass.getDeclaredMethods();
+
+        List<Method> candidates = new ArrayList<>();
+        for (Method method : methods) {
+            if (isCandidateMethod(method)) {
+                candidates.add(method);
+            }
         }
-        return Optional.empty();
+
+        if (candidates.isEmpty()) {
+            return Optional.empty();
+        }
+        Method selected = candidates.getFirst();
+        Object[] parameters = buildInvocationArguments(selected);
+        return Optional.of(new MethodInvoker(target, selected, parameters));
     }
 
-    protected Object[] getParameters(Method method) {
-        var parameters = method.getParameters();
-        var result = new Object[parameters.length];
-        var counter = 0;
-        for (var i = 0; i < parameters.length; i++) {
-            Object arg, arg1;
-            if (context.containsKey(parameters[i].getType())) {
-                arg = context.get(parameters[i].getType());
-            } else if ((arg1 = findAutowired.apply(parameters[i].getType())) != null) {
-                arg = arg1;
-            } else {
-                arg = this.args[counter++];
+    /**
+     * 判断该方法是否为候选：名称匹配，并且需要外部传入参数的数量与args长度一致
+     */
+    protected boolean isCandidateMethod(Method method) {
+        if (!method.getName().equals(name)) {
+            return false;
+        }
+        int needArgCount = countNeedRequestArg(method);
+        return needArgCount == args.length;
+    }
+
+    /**
+     * 统计该方法有多少参数需要从请求args中填充
+     * 排除：context上下文提供 / findAutowired自动注入的参数
+     */
+    protected int countNeedRequestArg(Method method) {
+        int count = 0;
+        for (Parameter parameter : method.getParameters()) {
+            Class<?> paramType = parameter.getType();
+            if (context.containsKey(paramType)) {
+                continue;
             }
-            result[i] = arg;
+            if (findAutowired.apply(paramType) != null) {
+                continue;
+            }
+            count++;
+        }
+        return count;
+    }
+
+    /**
+     * 构建完整调用参数数组：context -> autowired -> request args
+     */
+    protected Object[] buildInvocationArguments(Method method) {
+        Parameter[] parameters = method.getParameters();
+        Object[] result = new Object[parameters.length];
+        int argIndex = 0;
+
+        for (int i = 0; i < parameters.length; i++) {
+            Class<?> paramType = parameters[i].getType();
+            Object value;
+
+            if (context.containsKey(paramType)) {
+                value = context.get(paramType);
+            } else {
+                Object autowiredValue = findAutowired.apply(paramType);
+                if (autowiredValue != null) {
+                    value = autowiredValue;
+                } else {
+                    value = args[argIndex++];
+                }
+            }
+            result[i] = value;
         }
         return result;
-    }
-
-    protected boolean match(Method method) {
-        if (!method.getName().equals(name)) return false;
-        var counter = 0;
-        for (var parameter : method.getParameters()) {
-            if (context.containsKey(parameter.getType())) continue;
-            if (findAutowired.apply(parameter.getType()) != null) continue;
-            counter++;
-        }
-        return counter == args.length;
     }
 
     protected Class<?> getTargetClass() {

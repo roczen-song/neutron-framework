@@ -4,7 +4,6 @@ import cn.roczen.neutron.tool.CacheTool;
 import cn.roczen.neutron.tool.StringTool;
 import lombok.Getter;
 import lombok.Setter;
-import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import tools.jackson.databind.JavaType;
 import tools.jackson.databind.ObjectMapper;
@@ -54,14 +53,10 @@ public class MethodInvoker {
             Object source = args[i];
             Class<?> rawCls = paramRawTypes[i];
             Type genericType = paramGenericTypes[i];
-
-            // 空值直接放行
             if (source == null) {
                 targetArgs[i] = null;
                 continue;
             }
-
-
             if (Collection.class.isAssignableFrom(rawCls)) {
                 JavaType javaType;
                 if (genericType instanceof ParameterizedType) {
@@ -74,7 +69,6 @@ public class MethodInvoker {
                 targetArgs[i] = mapper.convertValue(source, javaType);
                 continue;
             }
-
             if (Map.class.isAssignableFrom(rawCls)) {
                 JavaType javaType;
                 if (genericType instanceof ParameterizedType) {
@@ -87,13 +81,10 @@ public class MethodInvoker {
                 targetArgs[i] = mapper.convertValue(source, javaType);
                 continue;
             }
-
-            // 类型完全一致，无需转换
             if (rawCls.isInstance(source)) {
                 targetArgs[i] = source;
                 continue;
             }
-            // ========== 分支3：普通实体、基础类型、枚举 ==========
             targetArgs[i] = mapper.convertValue(source, rawCls);
         }
         return targetArgs;
@@ -117,8 +108,7 @@ public class MethodInvoker {
         return target.getClass().getName() + "." + method.getName() + "(" + StringTool.join(Arrays.stream(args).map(obj -> obj.getClass().getName())) + ")";
     }
 
-    @SneakyThrows
-    public Object invoke() {
+    public Object invoke() throws Throwable {
         if (handle != null) {
             if (args == null || args.length == 0) return handle.invoke(target);
 
