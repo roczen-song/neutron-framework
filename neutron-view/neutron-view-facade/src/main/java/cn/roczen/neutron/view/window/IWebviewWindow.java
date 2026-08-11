@@ -16,12 +16,16 @@ public interface IWebviewWindow {
     void load(String url);
 
     void execute(String script);
+
     @SuppressWarnings("unused")
     void show();
+
     @SuppressWarnings("unused")
     void send(String s);
+
     @SuppressWarnings("unused")
     Margin getMargin();
+
     @SuppressWarnings("unused")
     Point getLocation();
 
@@ -34,7 +38,10 @@ public interface IWebviewWindow {
 
     default void loadScript(String script) {
         var builder = new NeutronStringBuilder();
-        builder.append("var script = document.createElement('script');").newline().append("script.type='text/javascript';").newline().append("script.innerHTML=").quotes(NeutronStringBuilder.QuoteLevel.BACK, script).newline().append("document.head.appendChild(script);");
+        builder.append("var script = document.createElement('script');").newline()
+                .append("script.type='text/javascript';").newline()
+                .append("script.innerHTML=").quotes(NeutronStringBuilder.QuoteLevel.BACK, script).newline()
+                .append("document.head.appendChild(script);");
         execute(builder.toString());
     }
 }

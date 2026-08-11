@@ -1,10 +1,9 @@
 package cn.roczen.neutron.view.option.selector;
 
 import cn.roczen.neutron.tool.NeutronStringBuilder;
-import lombok.AllArgsConstructor;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
 import lombok.Setter;
+import lombok.experimental.Accessors;
 
 import java.util.Arrays;
 import java.util.HashSet;
@@ -12,15 +11,17 @@ import java.util.Set;
 
 @Getter
 @Setter
-@NoArgsConstructor
-@AllArgsConstructor
-public class FileSelectorFilters {
+@Accessors(chain = true)
+public class FileSelectorOpenOption extends FileSelectorOption {
+    protected boolean multiple = false;
     protected Set<FileSelectorFilter> filters = new HashSet<>();
 
-    public FileSelectorFilters filters(FileSelectorFilter... filters) {
-        this.filters.addAll(Arrays.stream(filters).toList());
+    @SuppressWarnings("unused")
+    public FileSelectorOpenOption filters(FileSelectorFilter... filters) {
+        this.filters.addAll(Arrays.asList(filters));
         return this;
     }
+
 
     public String[] getFilterNames() {
         return filters.stream().map(FileSelectorFilter::getName).toArray(String[]::new);
@@ -40,9 +41,6 @@ public class FileSelectorFilters {
                     builder.append(";");
                 }
             }
-            it.getExtensions().forEach(ext -> {
-
-            });
             return builder.toString();
         }).toArray(String[]::new);
     }

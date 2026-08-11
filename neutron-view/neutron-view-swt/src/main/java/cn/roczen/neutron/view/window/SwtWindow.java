@@ -6,8 +6,9 @@ import cn.roczen.neutron.view.model.Dimension;
 import cn.roczen.neutron.view.model.Margin;
 import cn.roczen.neutron.view.model.Point;
 import cn.roczen.neutron.view.option.WindowOption;
+import cn.roczen.neutron.view.option.selector.FileSelectorOpenOption;
 import cn.roczen.neutron.view.option.selector.FileSelectorOption;
-import cn.roczen.neutron.view.option.selector.FileSelectorOptionType;
+import cn.roczen.neutron.view.option.selector.FileSelectorSaveOption;
 import cn.roczen.neutron.view.repository.NeutronRepository;
 import lombok.Getter;
 import org.eclipse.swt.SWT;
@@ -163,13 +164,29 @@ public class SwtWindow implements IWebviewWindow, IWebviewWindowControl, IWebvie
 
     @Override
     public List<File> openFileSelector(FileSelectorOption option) {
-        var style = option.getType() == FileSelectorOptionType.OPEN ? SWT.OPEN : SWT.SAVE;
+        return switch (option) {
+            case FileSelectorOpenOption o -> openFileOpenSelector(o);
+            case FileSelectorSaveOption o -> openFileSaveSelector(o);
+            default -> throw new IllegalStateException("FileSelector : Unexpected Class: " + option.getClass());
+        };
+    }
+
+    protected List<File> openFileOpenSelector(FileSelectorOpenOption option) {
+        var style = SWT.OPEN;
         if (option.isMultiple()) style |= SWT.MULTI;
         FileDialog dialog = new FileDialog(shell, style);
         dialog.setText(option.getTitle());
-        dialog.setFilterNames(option.getFilters().getFilterNames());
-        dialog.setFilterExtensions(option.getFilters().getExtensions());
-        if (option.getType() == FileSelectorOptionType.SAVE) dialog.setFileName(option.getSaveName());
+        dialog.setFilterNames(option.getFilterNames());
+        dialog.setFilterExtensions(option.getExtensions());
+        dialog.open();
+        var root = dialog.getFilterPath();
+        return Arrays.stream(dialog.getFileNames()).map(it -> new File(root + "\\" + it)).toList();
+    }
+
+    protected List<File> openFileSaveSelector(FileSelectorSaveOption option) {
+        var style = SWT.SAVE;
+        FileDialog dialog = new FileDialog(shell, style);
+        dialog.setFileName(option.getName());
         dialog.open();
         var root = dialog.getFilterPath();
         return Arrays.stream(dialog.getFileNames()).map(it -> new File(root + "\\" + it)).toList();

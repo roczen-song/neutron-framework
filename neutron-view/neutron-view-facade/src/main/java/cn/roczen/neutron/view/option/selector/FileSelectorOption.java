@@ -1,24 +1,13 @@
 package cn.roczen.neutron.view.option.selector;
 
-import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
+import lombok.experimental.Accessors;
 
-
-@Getter
 @Setter
-@Builder
-public class FileSelectorOption {
-    @Builder.Default
+@Getter
+@Accessors(chain = true)
+public abstract class FileSelectorOption {
     protected String title = "";
-    @Builder.Default
     protected String root = null;
-    @Builder.Default
-    protected boolean multiple = false;
-    @Builder.Default
-    protected FileSelectorOptionType type = FileSelectorOptionType.OPEN;
-    @Builder.Default
-    protected FileSelectorFilters filters = new FileSelectorFilters();
-    protected String saveName;
-
 }

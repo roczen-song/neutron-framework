@@ -3,7 +3,6 @@ package cn.roczen.neutron.starter.configuration;
 import cn.roczen.neutron.action.NeutronAction;
 import cn.roczen.neutron.annotation.Action;
 import cn.roczen.neutron.manager.ActionManager;
-import cn.roczen.neutron.view.action.FileAction;
 import cn.roczen.neutron.view.action.WindowAction;
 import cn.roczen.neutron.view.dispatcher.ActionDispatcher;
 import org.springframework.beans.factory.NoSuchBeanDefinitionException;
@@ -27,11 +26,6 @@ public class ActionConfiguration {
     @Bean
     public WindowAction windowAction() {
         return new WindowAction();
-    }
-
-    @Bean
-    public FileAction fileAction() {
-        return new FileAction();
     }
 
     @Bean
