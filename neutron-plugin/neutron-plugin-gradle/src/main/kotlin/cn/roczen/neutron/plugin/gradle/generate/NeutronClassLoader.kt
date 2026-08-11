@@ -19,6 +19,22 @@ class NeutronClassLoader private constructor(files: List<File>) {
     val actionAliases: Map<Class<*>, List<String>> by lazy {
         findActionMap()
     }
+    val autowiredable: List<Class<*>> by lazy { findAutowiredable() }
+    val models: List<Class<*>> by lazy { findModels() }
+
+    init {
+        val urls = files.filter { it.exists() }.map { it.toURI().toURL() }
+        loader = URLClassLoader.newInstance(urls.toTypedArray(), ClassLoader.getSystemClassLoader())
+        val classNames = loadClassNames(files, null)
+        classNames.forEach {
+            try {
+                val clazz = loader.loadClass(it)
+                map[it] = clazz
+            } catch (e: ClassNotFoundException) {
+                e.printStackTrace()
+            }
+        }
+    }
 
     fun findActionMap(): Map<Class<*>, List<String>> {
         val map = mutableMapOf<Class<*>, MutableList<String>>()
@@ -37,8 +53,6 @@ class NeutronClassLoader private constructor(files: List<File>) {
         return map
     }
 
-    val autowiredable: List<Class<*>> by lazy { findAutowiredable() }
-    val models: List<Class<*>> by lazy { findModels() }
 
     companion object {
         private var instance: NeutronClassLoader? = null
@@ -56,19 +70,6 @@ class NeutronClassLoader private constructor(files: List<File>) {
         }
     }
 
-    init {
-        val urls = files.filter { it.exists() }.map { it.toURI().toURL() }
-        loader = URLClassLoader.newInstance(urls.toTypedArray(), ClassLoader.getSystemClassLoader())
-        val classNames = loadClassNames(files, null)
-        classNames.forEach {
-            try {
-                val clazz = loader.loadClass(it)
-                map[it] = clazz
-            } catch (e: ClassNotFoundException) {
-                e.printStackTrace()
-            }
-        }
-    }
 
     private fun findModels(): List<Class<*>> {
         val result = mutableListOf<Class<*>>()
@@ -85,10 +86,11 @@ class NeutronClassLoader private constructor(files: List<File>) {
     }
 
     private fun addToModel(clazz: Class<*>, result: MutableList<Class<*>>, type: Type? = null) {
+        if (autowiredable.contains(clazz)) return
         val model: TsTypeModel
         try {
             model = TSTranslateTool.translateType(clazz, type)
-        } catch (ignore: Exception) {
+        } catch (_: Exception) {
             throw RuntimeException("无法获取参数类型")
         }
         if (model.type == ParameterType.BASIC || model.type == ParameterType.VOID) return

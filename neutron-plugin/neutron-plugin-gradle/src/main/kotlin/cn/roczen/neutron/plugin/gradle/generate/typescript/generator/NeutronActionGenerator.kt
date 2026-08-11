@@ -58,7 +58,7 @@ class NeutronActionGenerator(val loader: NeutronClassLoader) {
                 parameter.type,
                 method.genericParameterTypes[index]
             )
-            builder.append(parameter.name).append(" : ").append(parameterTsTypeModel.name)
+            builder.append(parameter.name).append(": ").append(parameterTsTypeModel.name)
             if (index != parameters.size - 1) {
                 builder.append(", ")
             }

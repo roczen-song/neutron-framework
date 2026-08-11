@@ -7,16 +7,12 @@ import cn.roczen.neutron.plugin.gradle.generate.typescript.translator.TSTranslat
 class NeutronModelGenerator(val models: List<Class<*>>) {
 
     fun generate(): List<String> {
-        val result = mutableListOf<String>()
-        models.forEach { clazz ->
-            result.add(generate(clazz))
-        }
-        return result
+        return models.map { generate(it) }
     }
 
     fun generate(clazz: Class<*>): String {
         val tsTypeModel = TSTranslateTool.translateType(clazz)
-        var result = if (tsTypeModel.type == ParameterType.ENUM) generateEnum(clazz, tsTypeModel)
+        var result = if (tsTypeModel.type == ParameterType.ENUM) generateEnum(clazz)
         else generateInterface(clazz, tsTypeModel)
         result = "//generate from class : ${clazz.canonicalName}\n" + result
         return result
@@ -49,7 +45,7 @@ class NeutronModelGenerator(val models: List<Class<*>>) {
         return result.toString()
     }
 
-    fun generateEnum(clazz: Class<*>, model: TsTypeModel): String {
+    fun generateEnum(clazz: Class<*>): String {
         val result = StringBuilder()
         result.append("export type ${clazz.simpleName} = ")
         clazz.declaredFields.forEach {
