@@ -57,9 +57,19 @@ public class SwtWindow implements IWebviewWindow, IWebviewWindowControl, IWebvie
         layout.marginHeight = 0;
         shell.setLayout(layout);
         var savedLocation = NeutronRepository.instance().get("window." + name() + ".location", Point.class);
-        savedLocation.ifPresent(l -> shell.setLocation((int) l.getX(), (int) l.getY()));
+        savedLocation.ifPresent(l -> {
+            shell.setLocation((int) l.getX(), (int) l.getY());
+            this.location = l;
+        });
         var savedSize = NeutronRepository.instance().get("window." + name() + ".size", Dimension.class);
-        savedSize.ifPresentOrElse(s -> shell.setSize((int) s.getWidth(), (int) s.getHeight()), () -> shell.setSize((int) option.getDimension().getWidth(), (int) option.getDimension().getHeight()));
+        savedSize.ifPresentOrElse(s -> {
+            shell.setSize((int) s.getWidth(), (int) s.getHeight());
+            this.size = s;
+        }, () -> {
+            var d = option.getDimension();
+            shell.setSize((int) d.getWidth(), (int) d.getHeight());
+            this.size = d;
+        });
     }
 
     protected Shell createShell(Display display) {

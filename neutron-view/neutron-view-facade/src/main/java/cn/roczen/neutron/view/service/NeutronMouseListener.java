@@ -31,7 +31,7 @@ public class NeutronMouseListener implements NativeMouseListener, NativeMouseMot
         instance.window = window;
         instance.offset = point;
         var location = window.getLocation();
-        var l = new Point(-1,-1);
+        var l = new Point(-1, -1);
         if (point.getX() > 0)
             l.setX(location.getX() + point.getX());
         if (point.getY() > 0)
@@ -57,9 +57,10 @@ public class NeutronMouseListener implements NativeMouseListener, NativeMouseMot
             var point = nativeEvent.getPoint();
             if (startPoint.getX() > 0 || startPoint.getY() > 0) {
                 var size = window.getSize();
+                var location = window.getLocation();
                 var dimension = new Dimension();
-                dimension.setWidth(startPoint.getX() > 0 ? size.getWidth() + point.x - startPoint.getX() : size.getWidth());
-                dimension.setHeight(startPoint.getY() > 0 ? size.getHeight() + point.y - startPoint.getY() : size.getHeight());
+                dimension.setWidth(startPoint.getX() > 0 ? point.x - location.getX() : size.getWidth());
+                dimension.setHeight(startPoint.getY() > 0 ? point.y - location.getY() : size.getHeight());
                 window.setSize(dimension);
             }
         }
