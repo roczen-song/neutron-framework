@@ -1,10 +1,13 @@
 package cn.roczen.neutron.view.manager;
 
-import cn.roczen.neutron.view.event.*;
+import cn.roczen.neutron.tool.ReflexTool;
+import cn.roczen.neutron.tool.ServiceTool;
+import cn.roczen.neutron.view.event.INeutronEvent;
 import cn.roczen.neutron.view.listener.*;
 import lombok.extern.slf4j.Slf4j;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 
 @Slf4j
@@ -16,19 +19,26 @@ public class NeutronListenerManager {
     private final ReentrantReadWriteLock.ReadLock readLock = rwLock.readLock();
     private final ReentrantReadWriteLock.WriteLock writeLock = rwLock.writeLock();
 
-    private final Map<Class<? extends INeutronEvent>, List<INeutronListener<?>>> listenerMap = new HashMap<>();
+    private final List<EventInfo> events = new ArrayList<>();
+
+    protected record EventInfo(Class<? extends INeutronEvent> event, List<INeutronListener<?>> listeners) {
+        protected EventInfo {
+            if (listeners == null) listeners = new ArrayList<>();
+        }
+    }
 
     private NeutronListenerManager() {
-        register(NeutronStartedEvent.class, new NeutronStartedListener());
-        register(NeutronTerminatingEvent.class, new NeutronTerminatingListener());
-        register(NeutronWindowMovedEvent.class, new NeutronWindowMovedListener());
-        register(NeutronWindowResizedEvent.class, new NeutronWindowResizedListener());
-        register(NeutronWebviewReadyEvent.class, new NeutronWebviewReadyListener());
+        ServiceTool.getServices(INeutronListener.class).forEach(this::register);
     }
 
     @SuppressWarnings("unused")
     public static NeutronListenerManager getInstance() {
         return INSTANCE;
+    }
+
+    public void register(INeutronListener<?> listener) {
+        var eventClass = ReflexTool.<INeutronEvent>getInterfaceGenericType(listener.getClass(), INeutronListener.class);
+        register(eventClass, listener);
     }
 
     /**
@@ -40,7 +50,14 @@ public class NeutronListenerManager {
     public void register(Class<? extends INeutronEvent> eventClass, INeutronListener<?> listener) {
         writeLock.lock();
         try {
-            listenerMap.computeIfAbsent(eventClass, _ -> new ArrayList<>()).add(listener);
+            var optional = events.stream().filter(it -> eventClass == it.event).findFirst();
+            if (optional.isPresent()) {
+                optional.get().listeners().add(listener);
+            } else {
+                var info = new EventInfo(eventClass, new ArrayList<>());
+                info.listeners().add(listener);
+                events.add(info);
+            }
         } finally {
             writeLock.unlock();
         }
@@ -53,13 +70,8 @@ public class NeutronListenerManager {
     public void unregister(Class<? extends INeutronEvent> eventClass, INeutronListener<?> listener) {
         writeLock.lock();
         try {
-            List<INeutronListener<?>> list = listenerMap.get(eventClass);
-            if (list != null) {
-                list.remove(listener);
-                if (list.isEmpty()) {
-                    listenerMap.remove(eventClass);
-                }
-            }
+            events.stream().filter(it -> eventClass == it.event)
+                    .forEach(it -> it.listeners.remove(listener));
         } finally {
             writeLock.unlock();
         }
@@ -72,7 +84,7 @@ public class NeutronListenerManager {
     public void clear(Class<? extends INeutronEvent> eventClass) {
         writeLock.lock();
         try {
-            listenerMap.remove(eventClass);
+            events.removeIf(it -> eventClass == it.event);
         } finally {
             writeLock.unlock();
         }
@@ -83,15 +95,11 @@ public class NeutronListenerManager {
      */
     @SuppressWarnings("unchecked")
     public <T extends INeutronEvent> void on(T event) {
-        Class<?> eventCls = event.getClass();
         readLock.lock();
-        List<INeutronListener<?>> snapshot;
+        List<INeutronListener<?>> snapshot = new ArrayList<>();
         try {
-            List<INeutronListener<?>> raw = listenerMap.get(eventCls);
-            if (raw == null) {
-                return;
-            }
-            snapshot = new ArrayList<>(raw);
+            events.stream().filter(it -> it.event.isInstance(event))
+                    .map(it -> it.listeners).forEach(snapshot::addAll);
         } finally {
             readLock.unlock();
         }
@@ -119,8 +127,10 @@ public class NeutronListenerManager {
     public List<INeutronListener<?>> getListeners(Class<? extends INeutronEvent> eventClass) {
         readLock.lock();
         try {
-            List<INeutronListener<?>> list = listenerMap.get(eventClass);
-            return list == null ? Collections.emptyList() : List.copyOf(list);
+            List<INeutronListener<?>> list = new ArrayList<>();
+            events.stream().filter(it -> eventClass == it.event)
+                    .map(it -> it.listeners).forEach(list::addAll);
+            return List.copyOf(list);
         } finally {
             readLock.unlock();
         }
