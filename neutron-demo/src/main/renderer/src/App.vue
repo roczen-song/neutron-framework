@@ -62,6 +62,7 @@ test()
 }
 
 .window-control-group button {
+  width: 48px;
   border: none;
   background-color: #444444;
 }
