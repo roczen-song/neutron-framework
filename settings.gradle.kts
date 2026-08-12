@@ -1,5 +1,3 @@
-import org.gradle.kotlin.dsl.mavenCentral
-
 pluginManagement {
     repositories {
         mavenLocal()
@@ -28,15 +26,3 @@ include(
     "neutron-spring-boot-starter",
     "neutron-demo"
 )
-//include()
-//include()
-//include()
-//include("neutron-view:neutron-view-swt")
-//include()
-//include("neutron-plugin:neutron-plugin-dev-node")
-//include("neutron-plugin:neutron-plugin-dev-typescript")
-//include("neutron-plugin:neutron-plugin-deploy")
-//include("neutron-plugin:neutron-plugin-gradle")
-//include()
-//include("neutron-component:neutron-component-j2ts")
-//include("")
