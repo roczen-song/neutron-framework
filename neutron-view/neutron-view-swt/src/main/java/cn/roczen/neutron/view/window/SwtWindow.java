@@ -1,6 +1,8 @@
 package cn.roczen.neutron.view.window;
 
 import cn.roczen.neutron.view.dispatcher.ActionDispatcher;
+import cn.roczen.neutron.view.event.NeutronWindowOpenEvent;
+import cn.roczen.neutron.view.manager.NeutronListenerManager;
 import cn.roczen.neutron.view.manager.SwtWindowManager;
 import cn.roczen.neutron.view.model.Dimension;
 import cn.roczen.neutron.view.model.Margin;
@@ -46,7 +48,8 @@ public class SwtWindow implements IWebviewWindow, IWebviewWindowControl, IWebvie
         layout = new FillLayout();
         setShellStyle();
         new JavaBridgeFunction(browser, this, dispatcher);
-        browser.addProgressListener(new SwtWindowProgressAdapter(this, dispatcher));
+        browser.addProgressListener(new SwtWindowProgressAdapter(this));
+        browser.addOpenWindowListener(_ -> NeutronListenerManager.publish(new NeutronWindowOpenEvent(SwtWindow.this, "", false)));
         shell.addDisposeListener(_ -> manager.unregister(uuid));
         this.load(option.getHome());
         shell.open();
