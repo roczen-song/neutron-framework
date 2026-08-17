@@ -8,6 +8,7 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 
 @Slf4j
@@ -94,7 +95,8 @@ public class NeutronListenerManager {
      * 分发事件，异常隔离：单个监听器异常不会打断其他监听器
      */
     @SuppressWarnings("unchecked")
-    public <T extends INeutronEvent> void on(T event) {
+    public <T extends INeutronEvent> int on(T event) {
+        AtomicInteger count = new AtomicInteger();
         readLock.lock();
         List<INeutronListener<?>> snapshot = new ArrayList<>();
         try {
@@ -109,15 +111,18 @@ public class NeutronListenerManager {
                 listener.on(event);
             } catch (Throwable e) {
                 log.error(e.getMessage(), e);
+            } finally {
+                count.getAndIncrement();
             }
         });
+        return count.get();
     }
 
     /**
      * 对外静态发布入口，保持原有API不变
      */
-    public static <T extends INeutronEvent> void publish(T event) {
-        INSTANCE.on(event);
+    public static <T extends INeutronEvent> int publish(T event) {
+        return INSTANCE.on(event);
     }
 
     /**
