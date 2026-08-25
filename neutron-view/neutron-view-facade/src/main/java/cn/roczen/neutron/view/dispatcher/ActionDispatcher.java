@@ -19,21 +19,22 @@ import java.rmi.NoSuchObjectException;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.Function;
 
 @Slf4j
 public class ActionDispatcher {
     protected final ActionManager actionManager;
-    protected final Function<Class<?>, Object> findAutowired;
+    protected final Function<Class<?>, Optional<Object>> findAutowiredFunction;
 
-    public ActionDispatcher(ActionManager actionManager, Function<Class<?>, Object> findAutowired) {
+    public ActionDispatcher(ActionManager actionManager, Function<Class<?>, Optional<Object>> findAutowiredFunction) {
         this.actionManager = actionManager;
-        this.findAutowired = findAutowired;
+        this.findAutowiredFunction = findAutowiredFunction;
     }
 
     public ActionDispatcher(ActionManager actionManager) {
         this.actionManager = actionManager;
-        this.findAutowired = _ -> null;
+        this.findAutowiredFunction = _ -> Optional.empty();
     }
 
     @SneakyThrows
@@ -73,7 +74,7 @@ public class ActionDispatcher {
 
     protected MethodInvoker findMethodInvoker(IWebviewWindow window, Request request, Object action) throws NoSuchObjectException {
         var context = getContext(window, request);
-        return new MethodSearcher(action, request, context, findAutowired).search().orElseThrow(() -> {
+        return new MethodSearcher(action, request, context, findAutowiredFunction).search().orElseThrow(() -> {
             var builder = new NeutronStringBuilder();
             builder.append("Method Not Found ", request.getAction(), ".", request.getMethod());
             builder.brackets(NeutronStringBuilder.BracketLevel.SMALL,

@@ -5,6 +5,8 @@ import cn.roczen.neutron.view.model.Request;
 import java.lang.reflect.Method;
 import java.lang.reflect.Parameter;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Function;
 
 public class MethodSearcher {
@@ -12,9 +14,9 @@ public class MethodSearcher {
     protected final String name;
     protected final Object[] args;
     protected final Map<Class<?>, Object> context;
-    protected final Function<Class<?>, Object> findAutowired;
+    protected final Function<Class<?>, Optional<Object>> findAutowired;
 
-    public MethodSearcher(Object target, Request request, Map<Class<?>, Object> context, Function<Class<?>, Object> findAutowired) {
+    public MethodSearcher(Object target, Request request, Map<Class<?>, Object> context, Function<Class<?>, Optional<Object>> findAutowired) {
         this.target = target;
         this.name = request.getMethod();
         this.args = Optional.ofNullable(request.getArgs()).map(Object[]::clone).orElse(new Object[0]);
@@ -63,7 +65,7 @@ public class MethodSearcher {
             if (context.containsKey(paramType)) {
                 continue;
             }
-            if (findAutowired.apply(paramType) != null) {
+            if (findAutowired.apply(paramType).isPresent()) {
                 continue;
             }
             count++;
@@ -77,23 +79,21 @@ public class MethodSearcher {
     protected Object[] buildInvocationArguments(Method method) {
         Parameter[] parameters = method.getParameters();
         Object[] result = new Object[parameters.length];
-        int argIndex = 0;
+        AtomicInteger argIndex = new AtomicInteger();
 
         for (int i = 0; i < parameters.length; i++) {
             Class<?> paramType = parameters[i].getType();
-            Object value;
+            AtomicReference<Object> reference = new AtomicReference<>();
 
             if (context.containsKey(paramType)) {
-                value = context.get(paramType);
+                reference.set(context.get(paramType));
             } else {
-                Object autowiredValue = findAutowired.apply(paramType);
-                if (autowiredValue != null) {
-                    value = autowiredValue;
-                } else {
-                    value = args[argIndex++];
-                }
+                findAutowired.apply(paramType).ifPresentOrElse(
+                        reference::set,
+                        () -> reference.set(args[argIndex.getAndIncrement()])
+                );
             }
-            result[i] = value;
+            result[i] = reference.get();
         }
         return result;
     }

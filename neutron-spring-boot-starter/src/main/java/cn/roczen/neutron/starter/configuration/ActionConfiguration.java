@@ -10,6 +10,8 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import java.util.Optional;
+
 @Configuration
 public class ActionConfiguration {
     protected final ApplicationContext context;
@@ -40,9 +42,9 @@ public class ActionConfiguration {
     public ActionDispatcher actionDispatcher(ActionManager actionManager) {
         return new ActionDispatcher(actionManager, clazz -> {
             try {
-                return context.getBean(clazz);
+                return Optional.of(context.getBean(clazz));
             } catch (NoSuchBeanDefinitionException e) {
-                return null;
+                return Optional.empty();
             }
         });
     }

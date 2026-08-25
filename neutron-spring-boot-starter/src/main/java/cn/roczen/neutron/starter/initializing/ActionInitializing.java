@@ -18,8 +18,7 @@ public class ActionInitializing {
 
     public void registerActionHandles() {
         // 获取应用上下文中所有标记了Action注解的Bean,遍历每个Bean，执行注册操作
-        var actions = applicationContext.getBeansWithAnnotation(Action.class);
-        actions.forEach((key, action) -> {
+        applicationContext.getBeansWithAnnotation(Action.class).forEach((key, action) -> {
             try {
                 try {
                     actionManager.register(action);
