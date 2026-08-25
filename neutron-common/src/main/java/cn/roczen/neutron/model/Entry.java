@@ -1,6 +1,10 @@
 package cn.roczen.neutron.model;
 
 
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
+
+@SuppressWarnings("unused")
 public class Entry<K, V> {
     private K key;
     private V value;
@@ -9,7 +13,7 @@ public class Entry<K, V> {
         return key;
     }
 
-    public Entry<K, V> key(K key) {
+    public Entry<K, V> key(@NonNull K key) {
         this.key = key;
         return this;
     }
@@ -18,7 +22,7 @@ public class Entry<K, V> {
         return value;
     }
 
-    public Entry<K, V> value(V value) {
+    public Entry<K, V> value(@Nullable V value) {
         this.value = value;
         return this;
     }

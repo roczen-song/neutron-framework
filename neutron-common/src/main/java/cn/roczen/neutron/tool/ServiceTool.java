@@ -1,5 +1,7 @@
 package cn.roczen.neutron.tool;
 
+import org.jspecify.annotations.NonNull;
+
 import java.util.*;
 
 public class ServiceTool {
@@ -7,7 +9,7 @@ public class ServiceTool {
     protected final static Map<Class<?>, Object> cache = new HashMap<>();
 
     @SuppressWarnings({"unused", "unchecked"})
-    public static <T> Collection<T> getServices(Class<T> clazz) {
+    public static <T> Collection<T> getServices(@NonNull Class<T> clazz) {
         if (caches.containsKey(clazz)) {
             return (Collection<T>) caches.get(clazz);
         }
@@ -20,7 +22,7 @@ public class ServiceTool {
         return list;
     }
 
-    public static <T> T getService(Class<T> clazz) {
+    public static <T> T getService(@NonNull Class<T> clazz) {
         if (cache.containsKey(clazz)) {
             return clazz.cast(cache.get(clazz));
         }

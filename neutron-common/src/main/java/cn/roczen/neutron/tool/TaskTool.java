@@ -2,6 +2,8 @@ package cn.roczen.neutron.tool;
 
 
 import lombok.extern.slf4j.Slf4j;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import java.io.File;
 import java.io.IOException;
@@ -13,7 +15,7 @@ import java.util.function.Function;
 
 @Slf4j
 public class TaskTool {
-    public static String queryPidOfPort(String port) {
+    public static String queryPidOfPort(@NonNull String port) {
         return executeSync("netstat -aon|findstr \"" + port + "\"", string -> {
             if (!RegexTool.match(string, ".*" + port + ".*LISTENING.*\\d{4,6}\n[\\s\\S]*")) return null;
             return RegexTool.queryOne(string, ".*" + port + ".*LISTENING\\s+(\\d{4,6})\n");
@@ -21,13 +23,13 @@ public class TaskTool {
     }
 
     @SuppressWarnings("UnusedReturnValue")
-    public static Process kill(String pid) {
+    public static Process kill(@NonNull String pid) {
         if (StringTool.isEmpty(pid)) return null;
         return execute("taskkill /F /PID " + pid);
     }
 
     @SuppressWarnings("unused")
-    public static <T> void once(Consumer<T> consumer, T context, long time) {
+    public static <T> void once(@NonNull Consumer<T> consumer, @NonNull T context, long time) {
         try (ScheduledExecutorService service = Executors.newSingleThreadScheduledExecutor()) {
             Runnable runnable = () -> consumer.accept(context);
             service.schedule(runnable, time, TimeUnit.SECONDS);
@@ -35,15 +37,15 @@ public class TaskTool {
         }
     }
 
-    public static Process execute(String command) {
+    public static Process execute(@NonNull String command) {
         return execute(command, null, null);
     }
 
-    public static String executeSync(String command, Function<String, String> handle) {
+    public static String executeSync(@NonNull String command, @NonNull Function<String, String> handle) {
         return executeSync(command, null, handle);
     }
 
-    public static String executeSync(String command, File dictionary, Function<String, String> handle) {
+    public static String executeSync(@NonNull String command, @Nullable File dictionary, @Nullable Function<String, String> handle) {
         var stringBuilder = new NeutronStringBuilder();
         try {
             String c = String.format("cmd /c %s", command);
@@ -65,7 +67,7 @@ public class TaskTool {
         return result;
     }
 
-    public static Process execute(String command, File dictionary, Consumer<String> consumer) {
+    public static Process execute(@NonNull String command, @Nullable File dictionary, @Nullable Consumer<String> consumer) {
         String c = "cmd /c " + command;
         ProcessBuilder builder = new ProcessBuilder();
         builder.command(c.split(" "));
@@ -80,7 +82,7 @@ public class TaskTool {
         private final ProcessBuilder builder;
         private final Consumer<String> consumer;
 
-        ExecuteRunnable(ProcessBuilder builder, Consumer<String> consumer) {
+        ExecuteRunnable(@NonNull ProcessBuilder builder, @Nullable Consumer<String> consumer) {
             this.builder = builder;
             this.consumer = consumer;
         }

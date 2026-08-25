@@ -2,6 +2,8 @@ package cn.roczen.neutron.tool;
 
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import org.springframework.core.io.ClassPathResource;
 
 import java.io.*;
@@ -15,21 +17,21 @@ public class FileTool {
 
     @SneakyThrows
     @SuppressWarnings("unused")
-    public static void copy(File source, File target) {
+    public static void copy(@NonNull File source, @NonNull File target) {
         var content = read(new FileInputStream(source));
         write(target, content);
     }
 
     @SuppressWarnings("unused")
-    public static void write(String path, String content) {
+    public static void write(@NonNull String path, @NonNull String content) {
         write(new File(path), content, false);
     }
 
-    public static void write(File file, String content) {
+    public static void write(@NonNull File file, @NonNull String content) {
         write(file, content, false);
     }
 
-    public static void createDictionary(File file) {
+    public static void createDictionary(@NonNull File file) {
         if (!file.exists()) {
             var res = file.mkdirs();
             if (!res) log.info("Create Dir Failed : ${}", file.getPath());
@@ -37,14 +39,14 @@ public class FileTool {
     }
 
     @SneakyThrows
-    public static void create(File file) {
+    public static void create(@NonNull File file) {
         if (!file.exists()) {
             var res = file.createNewFile();
             if (!res) log.info("Create File Failed : {}", file.getPath());
         }
     }
 
-    public static void delete(File file) {
+    public static void delete(@NonNull File file) {
         if (file.exists()) {
             var res = file.delete();
             if (!res) log.info("File Delete Failed : {}", file.getPath());
@@ -52,7 +54,7 @@ public class FileTool {
     }
 
     @SneakyThrows
-    public static void saveWrite(File file, String content, boolean append) {
+    public static void saveWrite(@NonNull File file, @NonNull String content, boolean append) {
         File tmpFile = new File(file.getAbsolutePath() + ".tmp");
         var contentString = content;
         if (append && file.exists()) {
@@ -63,7 +65,7 @@ public class FileTool {
     }
 
     @SneakyThrows
-    public static void write(File file, String content, boolean append) {
+    public static void write(@NonNull File file, @NonNull String content, boolean append) {
         if (file.exists()) {
             if (!append) {
                 delete(file);
@@ -85,24 +87,24 @@ public class FileTool {
 
     @SneakyThrows
     @SuppressWarnings("unused")
-    public static String readClassPathFile(String path) {
+    public static String readClassPathFile(@NonNull String path) {
         var resource = new ClassPathResource(path);
         try (var input = resource.getInputStream()) {
             return read(input);
         }
     }
 
-    public static String read(String path) {
+    public static String read(@NonNull String path) {
         return read(new File(path));
     }
 
     @SneakyThrows
-    public static String read(File file) {
+    public static String read(@NonNull File file) {
         return read(new FileInputStream(file));
     }
 
     @SneakyThrows
-    public static String read(InputStream stream) {
+    public static String read(@NonNull InputStream stream) {
         try (var reader = new BufferedReader(new InputStreamReader(stream))) {
             var builder = new NeutronStringBuilder();
             String line;
@@ -115,7 +117,7 @@ public class FileTool {
 
 
     @SuppressWarnings("unused")
-    public static boolean exist(File file, String... paths) {
+    public static boolean exist(@Nullable File file, String... paths) {
         if (file == null || !file.exists()) return false;
         return new File(file.getPath() + Template.DELIMITER + StringTool.join(Template.DELIMITER, paths))
                 .exists();
@@ -123,7 +125,7 @@ public class FileTool {
 
     @SneakyThrows
     @SuppressWarnings("unused")
-    public static void copyFromJar(File file, File target) {
+    public static void copyFromJar(@NonNull File file, @NonNull File target) {
         if (!file.exists()) return;
         if (!target.exists()) {
             var mkDirResult = target.mkdirs();

@@ -1,6 +1,7 @@
 package cn.roczen.neutron.manager;
 
 import cn.roczen.neutron.annotation.Action;
+import org.jspecify.annotations.NonNull;
 
 import java.rmi.NoSuchObjectException;
 import java.util.Collections;
@@ -25,8 +26,8 @@ public class ActionManager implements IActionManager {
     }
 
     @Override
-    public Object get(String actionName) throws NoSuchObjectException {
-        if (actionName == null || actionName.isBlank()) {
+    public Object get(@NonNull String actionName) throws NoSuchObjectException {
+        if (actionName.isBlank()) {
             throw new IllegalArgumentException("Action Name Must Not Be Null Or Empty");
         }
         readLock.lock();
@@ -46,12 +47,9 @@ public class ActionManager implements IActionManager {
      * @param actionName action名称
      * @param object     action实例
      */
-    public void register(String actionName, Object object) {
-        if (actionName == null || actionName.isBlank()) {
+    public void register(@NonNull String actionName, @NonNull Object object) {
+        if (actionName.isBlank()) {
             throw new IllegalArgumentException("Action Name Must Not Be Null Or Blank");
-        }
-        if (object == null) {
-            throw new IllegalArgumentException("Action Instance Must Not Be Null");
         }
         writeLock.lock();
         try {
@@ -65,10 +63,7 @@ public class ActionManager implements IActionManager {
      * 通过@Action注解自动注册；
      * 注解value为空时，不再强制注册类简单名；如需类名别名可在注解配置
      */
-    public void register(Object object) {
-        if (object == null) {
-            throw new IllegalArgumentException("Action Instance Must Not Be Null");
-        }
+    public void register(@NonNull Object object) {
         Class<?> clazz = object.getClass();
         var annotations = clazz.getAnnotationsByType(Action.class);
 
@@ -90,8 +85,8 @@ public class ActionManager implements IActionManager {
      * 注销指定action，窗口销毁时调用，防止内存泄漏
      */
     @SuppressWarnings("unused")
-    public void unregister(String actionName) {
-        if (actionName == null || actionName.isBlank()) {
+    public void unregister(@NonNull String actionName) {
+        if (actionName.isBlank()) {
             return;
         }
         writeLock.lock();

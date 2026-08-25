@@ -1,5 +1,7 @@
 package cn.roczen.neutron.tool;
 
+import org.jspecify.annotations.NonNull;
+
 import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
@@ -33,18 +35,18 @@ public class NeutronStringBuilder {
         }
     }
 
-    public NeutronStringBuilder join(Collection<String> collection) {
+    public NeutronStringBuilder join(@NonNull Collection<String> collection) {
         builder.append(StringTool.join(collection));
         return this;
     }
 
-    public NeutronStringBuilder join(String[] array) {
+    public NeutronStringBuilder join(@NonNull String[] array) {
         builder.append(StringTool.join(array));
         return this;
     }
 
 
-    public NeutronStringBuilder(String string) {
+    public NeutronStringBuilder(@NonNull String string) {
         this.builder = new StringBuilder(string);
     }
 
