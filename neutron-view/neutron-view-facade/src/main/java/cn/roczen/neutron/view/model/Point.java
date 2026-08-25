@@ -27,4 +27,8 @@ public class Point {
         return new Point(0.5, 0.5, dimension);
     }
 
+    public void set(Point p) {
+        this.x = p.getX();
+        this.y = p.getY();
+    }
 }

@@ -34,14 +34,13 @@ public class SwtWindow implements IWebviewWindow, IWebviewWindowControl, IWebvie
     protected final Shell shell;
     protected final Browser browser;
     protected final FillLayout layout;
-    protected Point location;
-    protected Dimension size;
+    protected final SwtWindowInfo info = new SwtWindowInfo(new Point(), new Dimension());
 
     public SwtWindow(SwtWindowManager manager, ActionDispatcher dispatcher, WindowOption option) {
         display = manager.getDisplay();
         this.option = option;
         shell = createShell(display);
-        shell.addControlListener(new SwtControlListener(this, shell, location, size));
+        shell.addControlListener(new SwtControlListener(this, shell, info.location(), info.size()));
         shell.setText(option.getTitle());
         browser = new Browser(shell, SWT.EDGE);
         browser.pack();
@@ -60,19 +59,21 @@ public class SwtWindow implements IWebviewWindow, IWebviewWindowControl, IWebvie
         layout.marginWidth = 0;
         layout.marginHeight = 0;
         shell.setLayout(layout);
-        var savedLocation = NeutronRepository.instance().get("window." + name() + ".location", Point.class);
-        savedLocation.ifPresent(l -> {
+        NeutronRepository.instance().get("window." + name() + ".location", Point.class).ifPresentOrElse(l -> {
             shell.setLocation((int) l.getX(), (int) l.getY());
-            this.location = l;
+            this.info.location().set(l);
+        }, () -> {
+            var l = option.getLocation();
+            shell.setLocation((int) l.getX(), (int) l.getY());
+            this.info.location().set(l);
         });
-        var savedSize = NeutronRepository.instance().get("window." + name() + ".size", Dimension.class);
-        savedSize.ifPresentOrElse(s -> {
+        NeutronRepository.instance().get("window." + name() + ".size", Dimension.class).ifPresentOrElse(s -> {
             shell.setSize((int) s.getWidth(), (int) s.getHeight());
-            this.size = s;
+            this.info.size().set(s);
         }, () -> {
             var d = option.getDimension();
             shell.setSize((int) d.getWidth(), (int) d.getHeight());
-            this.size = d;
+            this.info.size().set(d);
         });
     }
 
@@ -122,7 +123,7 @@ public class SwtWindow implements IWebviewWindow, IWebviewWindowControl, IWebvie
 
     @Override
     public Point getLocation() {
-        return location;
+        return this.info.location();
     }
 
     @Override
@@ -132,12 +133,13 @@ public class SwtWindow implements IWebviewWindow, IWebviewWindowControl, IWebvie
 
     @Override
     public Dimension getSize() {
-        return size;
+        return this.info.size();
     }
 
     @Override
     public void setSize(Dimension size) {
         display.asyncExec(() -> shell.setSize((int) size.getWidth(), (int) size.getHeight()));
+        this.info.size().set(size);
     }
 
     @Override

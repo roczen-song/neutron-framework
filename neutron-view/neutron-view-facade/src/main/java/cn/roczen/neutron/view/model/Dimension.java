@@ -34,4 +34,8 @@ public class Dimension {
         return height > 1 ? height : height * screenProvider.getHeight();
     }
 
+    public void set(Dimension s) {
+        this.width = s.getWidth();
+        this.height = s.getHeight();
+    }
 }
