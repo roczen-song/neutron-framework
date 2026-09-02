@@ -1,6 +1,7 @@
 package cn.roczen.neutron.view.dispatcher;
 
 import cn.roczen.neutron.tool.CacheTool;
+import cn.roczen.neutron.tool.NeutronStringBuilder;
 import cn.roczen.neutron.tool.StringTool;
 import lombok.Getter;
 import lombok.Setter;
@@ -33,9 +34,11 @@ public class MethodInvoker {
         this.args = this.parseArgs(method, args);
         this.method = method;
         this.target = target;
+        var subject = "MethodInvoker.MethodHandle";
         var identifier = getIdentifier();
-        this.handle = CacheTool.computeIfAbsent("MethodInvoker.MethodHandle", identifier, _ -> createHandle());
+        this.handle = CacheTool.computeIfAbsent(subject, identifier, _ -> createHandle());
     }
+
     @SuppressWarnings("unchecked")
     protected Object[] parseArgs(Method method, Object[] args) {
         Class<?>[] paramRawTypes = method.getParameterTypes();
@@ -105,7 +108,9 @@ public class MethodInvoker {
     }
 
     protected String getIdentifier() {
-        return target.getClass().getName() + "." + method.getName() + "(" + StringTool.join(Arrays.stream(args).map(obj -> obj.getClass().getName())) + ")";
+        return new NeutronStringBuilder().append(target.getClass().getName()).append(".").append(method.getName())
+                .brackets(StringTool.join(Arrays.stream(args).map(obj -> obj.getClass().getName())))
+                .toString();
     }
 
     public Object invoke() throws Throwable {

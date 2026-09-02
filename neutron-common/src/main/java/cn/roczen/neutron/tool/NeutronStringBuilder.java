@@ -84,15 +84,20 @@ public class NeutronStringBuilder {
         return this;
     }
 
-    public NeutronStringBuilder quotes(QuoteLevel level,String content) {
+    public NeutronStringBuilder quotes(QuoteLevel level, String content) {
         this.builder.append(QUOTES.get(level.index));
         this.builder.append(content);
         this.builder.append(QUOTES.get(level.index));
         return this;
     }
+
     public NeutronStringBuilder quote(QuoteLevel level) {
         this.builder.append(QUOTES.get(level.index));
         return this;
+    }
+
+    public NeutronStringBuilder brackets(String content) {
+        return brackets(BracketLevel.SMALL, content);
     }
 
     @SuppressWarnings("UnusedReturnValue")

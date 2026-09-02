@@ -65,7 +65,7 @@ public class ActionDispatcher {
     protected String buildFailMessage(Request request, Throwable e) {
         var builder = new NeutronStringBuilder();
         builder.append("Execute Failed ").append(request.getAction()).append(".").append(request.getMethod());
-        builder.brackets(NeutronStringBuilder.BracketLevel.SMALL,
+        builder.brackets(
                 StringTool.join(Arrays.stream(request.getArgs()).map(it -> it == null ? "null" : it.getClass().getSimpleName()))
         );
         builder.append(": ").append(e.getMessage());
@@ -77,7 +77,7 @@ public class ActionDispatcher {
         return new MethodSearcher(action, request, context, findAutowiredFunction).search().orElseThrow(() -> {
             var builder = new NeutronStringBuilder();
             builder.append("Method Not Found ", request.getAction(), ".", request.getMethod());
-            builder.brackets(NeutronStringBuilder.BracketLevel.SMALL,
+            builder.brackets(
                     StringTool.join(Arrays.stream(request.getArgs()).map(it -> it.getClass().getSimpleName()))
             );
             return new NoSuchObjectException(builder.toString());
