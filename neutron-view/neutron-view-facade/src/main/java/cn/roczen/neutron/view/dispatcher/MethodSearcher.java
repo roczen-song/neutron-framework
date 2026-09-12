@@ -4,12 +4,22 @@ import cn.roczen.neutron.view.model.Request;
 
 import java.lang.reflect.Method;
 import java.lang.reflect.Parameter;
-import java.util.*;
-import java.util.concurrent.atomic.AtomicInteger;
-import java.util.concurrent.atomic.AtomicReference;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.function.Function;
 
 public class MethodSearcher {
+    /**
+     * 候选方法排序：优先选择与请求参数运行时类型更匹配的重载；
+     * 分数相同时按方法签名排序，保证重载选择的稳定可复现。
+     */
+    protected static final Comparator<Invocation> CANDIDATE_ORDER =
+            Comparator.comparingInt(Invocation::matchScore)
+                    .thenComparing(it -> it.method().toGenericString());
+
     protected final Object target;
     protected final String name;
     protected final Object[] args;
@@ -19,86 +29,57 @@ public class MethodSearcher {
     public MethodSearcher(Object target, Request request, Map<Class<?>, Object> context, Function<Class<?>, Optional<Object>> findAutowired) {
         this.target = target;
         this.name = request.getMethod();
-        this.args = Optional.ofNullable(request.getArgs()).map(Object[]::clone).orElse(new Object[0]);
+        this.args = request.getArgs() == null ? new Object[0] : request.getArgs().clone();
         this.context = context;
         this.findAutowired = findAutowired;
     }
 
     public Optional<MethodInvoker> search() {
-        Class<?> targetClass = getTargetClass();
-        Method[] methods = targetClass.getDeclaredMethods();
-
-        List<Method> candidates = new ArrayList<>();
-        for (Method method : methods) {
-            if (isCandidateMethod(method)) {
-                candidates.add(method);
-            }
+        List<Invocation> candidates = new ArrayList<>();
+        for (Method method : getTargetClass().getDeclaredMethods()) {
+            if (!method.getName().equals(name)) continue;
+            resolve(method).ifPresent(candidates::add);
         }
-
-        if (candidates.isEmpty()) {
-            return Optional.empty();
-        }
-        Method selected = candidates.getFirst();
-        Object[] parameters = buildInvocationArguments(selected);
-        return Optional.of(new MethodInvoker(target, selected, parameters));
+        return candidates.stream()
+                .max(CANDIDATE_ORDER)
+                .map(it -> new MethodInvoker(target, it.method(), it.args()));
     }
 
-    /**
-     * 判断该方法是否为候选：名称匹配，并且需要外部传入参数的数量与args长度一致
-     */
-    protected boolean isCandidateMethod(Method method) {
-        if (!method.getName().equals(name)) {
-            return false;
-        }
-        int needArgCount = countNeedRequestArg(method);
-        return needArgCount == args.length;
-    }
 
-    /**
-     * 统计该方法有多少参数需要从请求args中填充
-     * 排除：context上下文提供 / findAutowired自动注入的参数
-     */
-    protected int countNeedRequestArg(Method method) {
-        int count = 0;
-        for (Parameter parameter : method.getParameters()) {
-            Class<?> paramType = parameter.getType();
-            if (context.containsKey(paramType)) {
-                continue;
-            }
-            if (findAutowired.apply(paramType).isPresent()) {
-                continue;
-            }
-            count++;
-        }
-        return count;
-    }
-
-    /**
-     * 构建完整调用参数数组：context -> autowired -> request args
-     */
-    protected Object[] buildInvocationArguments(Method method) {
+    protected Optional<Invocation> resolve(Method method) {
         Parameter[] parameters = method.getParameters();
-        Object[] result = new Object[parameters.length];
-        AtomicInteger argIndex = new AtomicInteger();
+        Object[] values = new Object[parameters.length];
+        int argIndex = 0;
+        int score = 0;
 
         for (int i = 0; i < parameters.length; i++) {
             Class<?> paramType = parameters[i].getType();
-            AtomicReference<Object> reference = new AtomicReference<>();
-
             if (context.containsKey(paramType)) {
-                reference.set(context.get(paramType));
-            } else {
-                findAutowired.apply(paramType).ifPresentOrElse(
-                        reference::set,
-                        () -> reference.set(args[argIndex.getAndIncrement()])
-                );
+                values[i] = context.get(paramType);
+                continue;
             }
-            result[i] = reference.get();
+            var autowired = findAutowired.apply(paramType);
+            if (autowired.isPresent()) {
+                values[i] = autowired.get();
+                continue;
+            }
+            if (argIndex >= args.length) return Optional.empty();
+            Object arg = args[argIndex++];
+            values[i] = arg;
+            if (paramType.isInstance(arg)) score++;
         }
-        return result;
+
+        if (argIndex != args.length) return Optional.empty();
+        return Optional.of(new Invocation(method, values, score));
     }
 
     protected Class<?> getTargetClass() {
         return target.getClass();
+    }
+
+    /**
+     * 已解析完成的一次调用候选：方法、完整调用参数、与请求参数的匹配度
+     */
+    protected record Invocation(Method method, Object[] args, int matchScore) {
     }
 }

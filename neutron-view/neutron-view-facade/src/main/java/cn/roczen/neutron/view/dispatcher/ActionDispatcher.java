@@ -63,25 +63,33 @@ public class ActionDispatcher {
     }
 
     protected String buildFailMessage(Request request, Throwable e) {
-        var builder = new NeutronStringBuilder();
-        builder.append("Execute Failed ").append(request.getAction()).append(".").append(request.getMethod());
-        builder.brackets(
-                StringTool.join(Arrays.stream(request.getArgs()).map(it -> it == null ? "null" : it.getClass().getSimpleName()))
-        );
-        builder.append(": ").append(e.getMessage());
-        return builder.toString();
+        return new NeutronStringBuilder()
+                .append("Execute Failed ")
+                .append(describe(request))
+                .append(": ")
+                .append(e.getMessage())
+                .toString();
     }
 
     protected MethodInvoker findMethodInvoker(IWebviewWindow window, Request request, Object action) throws NoSuchObjectException {
         var context = getContext(window, request);
-        return new MethodSearcher(action, request, context, findAutowiredFunction).search().orElseThrow(() -> {
-            var builder = new NeutronStringBuilder();
-            builder.append("Method Not Found ", request.getAction(), ".", request.getMethod());
-            builder.brackets(
-                    StringTool.join(Arrays.stream(request.getArgs()).map(it -> it.getClass().getSimpleName()))
-            );
-            return new NoSuchObjectException(builder.toString());
-        });
+        return new MethodSearcher(action, request, context, findAutowiredFunction).search()
+                .orElseThrow(() -> new NoSuchObjectException("Method Not Found " + describe(request)));
+    }
+
+    protected String describe(Request request) {
+        return new NeutronStringBuilder()
+                .append(request.getAction())
+                .append(".")
+                .append(request.getMethod())
+                .brackets(buildArgsSignature(request))
+                .toString();
+    }
+
+    protected String buildArgsSignature(Request request) {
+        Object[] args = request.getArgs();
+        if (args == null || args.length == 0) return "";
+        return StringTool.join(Arrays.stream(args).map(it -> it == null ? "null" : it.getClass().getSimpleName()));
     }
 
     protected Map<Class<?>, Object> getContext(Object... objects) {
