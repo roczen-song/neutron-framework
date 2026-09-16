@@ -4,12 +4,8 @@ import java.lang.reflect.Type;
 
 public class NullRequestArgParser implements IRequestArgParser {
     @Override
-    public boolean support(Object source, Class<?> rawClass) {
-        return source == null;
-    }
-
-    @Override
-    public Object parse(Object source, Class<?> rawClass, Type genericType) {
+    public Object parse(Object source, Class<?> rawClass, Type genericType) throws ParseException {
+        if (source != null) throw new ParseException();
         return null;
     }
 }

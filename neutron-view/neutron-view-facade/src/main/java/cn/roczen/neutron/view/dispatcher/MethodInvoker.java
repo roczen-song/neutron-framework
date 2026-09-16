@@ -60,8 +60,10 @@ public class MethodInvoker {
 
     protected Object parseArg(Object source, Class<?> rawClass, Type genericType) {
         for (var parser : PARSERS) {
-            if (!parser.support(source, rawClass)) continue;
-            return parser.parse(source, rawClass, genericType);
+            try {
+                return parser.parse(source, rawClass, genericType);
+            } catch (ParseException _) {
+            }
         }
         return source;
     }

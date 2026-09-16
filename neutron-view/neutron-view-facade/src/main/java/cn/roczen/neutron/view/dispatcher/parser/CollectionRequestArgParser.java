@@ -11,13 +11,9 @@ import java.util.Collection;
 
 public class CollectionRequestArgParser implements IRequestArgParser {
     @Override
-    public boolean support(Object source, Class<?> rawClass) {
-        return Collection.class.isAssignableFrom(rawClass);
-    }
-
-    @Override
     @SuppressWarnings("unchecked")
-    public Object parse(Object source, Class<?> rawClass, Type genericType) {
+    public Object parse(Object source, Class<?> rawClass, Type genericType) throws ParseException {
+        if (!Collection.class.isAssignableFrom(rawClass)) throw new ParseException();
         JavaType javaType;
         TypeFactory typeFactory = NeutronViewFacadeContext.getTypeFactory();
         if (genericType instanceof ParameterizedType) {

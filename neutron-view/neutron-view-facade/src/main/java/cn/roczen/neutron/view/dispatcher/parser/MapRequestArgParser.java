@@ -11,13 +11,9 @@ import java.util.Map;
 
 public class MapRequestArgParser implements IRequestArgParser {
     @Override
-    public boolean support(Object source, Class<?> rawClass) {
-        return Map.class.isAssignableFrom(rawClass);
-    }
-
-    @Override
     @SuppressWarnings("unchecked")
-    public Object parse(Object source, Class<?> rawClass, Type genericType) {
+    public Object parse(Object source, Class<?> rawClass, Type genericType) throws ParseException {
+        if (!Map.class.isAssignableFrom(rawClass)) throw new ParseException();
         JavaType javaType;
         TypeFactory typeFactory = NeutronViewFacadeContext.getTypeFactory();
         if (genericType instanceof ParameterizedType) {
